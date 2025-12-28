@@ -60,7 +60,7 @@ export const processScheduleTrigger = async (job) => {
     const newTask = await taskService.initiateTask(userId, runtimeTaskData);
     
     if (newTask && newTask.taskId) {
-        await taskService.executeTask(userId);
+        await taskService.executeTaskSchedule(userId, newTask);
 
         // 4. [QUAN TRỌNG] CẬP NHẬT "CON TRỎ" CHO LẦN SAU
         // Logic: Lần sau sẽ bắt đầu từ (Ngày kết thúc vừa chạy + 1 ngày)
