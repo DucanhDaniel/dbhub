@@ -1852,6 +1852,12 @@ model TaskMetric {
   scheduleId  String?
   schedule    TaskSchedule? @relation(fields: [scheduleId], references: [id])
 
+  // Lưu params đầu vào, description để thay thế user.settings history
+  description String?  
+  runType     String?  // Ví dụ: "MANUAL", "SCHEDULE"
+  inputParams Json?    // Cột JSONB lưu toàn bộ taskData/params ban đầu
+  // =============
+
   @@index([userId])
   @@index([scheduleId]) 
   @@index([createdAt]) 

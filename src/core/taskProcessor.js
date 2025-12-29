@@ -76,6 +76,7 @@ export const processJobWorker = async (job) => {
 
     console.log("Bắt đầu cập nhật trạng thái COMPLETED...");
     status = "COMPLETED";
+    task_logger.info(finalMessage);
     await updateTaskStatus(userId, taskId, "COMPLETED", finalMessage);
     console.log("Hoàn thành cập nhật trạng thái!");
 
@@ -102,17 +103,13 @@ export const processJobWorker = async (job) => {
     try {
       const scheduleId = task.scheduleId || null;
 
-      await prisma.taskMetric.create({
+      await prisma.taskMetric.update({
+        where: { taskId: taskId }, // Tìm theo taskId (Unique)
         data: {
-          taskId: taskId,
-          userId: userId,
-          taskType: task.taskType,
           status: status,
-          
           durationMs: durationMs,
           rowsWritten: rowsWritten,
-          
-          scheduleId: scheduleId 
+          // scheduleId, userId, taskType không cần update lại vì không đổi
         }
       });
 

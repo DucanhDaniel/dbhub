@@ -1,6 +1,6 @@
 import { userPropertiesService } from '../../services/user/properties.js';
 import logger from '../../utils/logger.js';
-
+import { taskService } from '../../services/task/task.service.js'
 /**
  * [GET] Lấy toàn bộ settings của user
  */
@@ -40,8 +40,13 @@ export const handleGetSingleSetting = async (req, res, next) => {
   try {
     const { key } = req.params;
     const { userId } = req.user;
-
-    const value = await userPropertiesService.getUserSetting(userId, key);
+    let value;
+    if (key == "TASK_MANAGER_HISTORY") {
+      value = await taskService.getTaskHistory(userId);
+    }
+    else {
+      value = await userPropertiesService.getUserSetting(userId, key);
+    }
     res.status(200).json({ success: true, key: key, value: value });
   } catch (error) {
     logger.error(`Lỗi khi lấy user setting (key: ${req.params.key}):`, error);
