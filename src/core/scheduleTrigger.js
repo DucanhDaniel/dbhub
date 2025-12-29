@@ -24,13 +24,13 @@ export const processScheduleTrigger = async (job) => {
 
     // B. Xác định Điểm xuất phát (Source): Lấy từ DB
     // Nếu DB chưa có startDate, mặc định là lấy dữ liệu của chính "Hôm qua"
-    const runStartDateStr = currentParams.startDate || yesterdayStr;
+    let runStartDateStr = currentParams.startDate || yesterdayStr;
 
     console.log("runStartDateStr: ", runStartDateStr);
     
     // C. Xác định Điểm kết thúc (End):
     // Luôn chạy đến "Hôm qua" để bắt kịp dữ liệu (Catch-up)
-    const runEndDateStr = yesterdayStr;
+    let runEndDateStr = yesterdayStr;
 
     // D. Kiểm tra điều kiện chạy
     // Nếu "Ngày cần chạy" (Start) nằm sau "Hôm qua" (End) -> Nghĩa là đã chạy xong hết rồi
@@ -40,6 +40,21 @@ export const processScheduleTrigger = async (job) => {
         logger.info(`[Schedule ${scheduleId}] Dữ liệu đã được cập nhật đến ${prevDateStr}. Chưa có dữ liệu mới.`);
         return; 
     }
+
+    if (currentParams.templateName)
+      if (currentParams.templateName.includes("Daily")
+      || currentParams.templateName === "Báo cáo đơn hàng chi tiết (Full Data)") {
+        // 1. Parse chuỗi ngày thành Object Date
+        const currentStartDate = parseISO(runStartDateStr);
+        
+        // 2. Trừ đi 7 ngày
+        const newStartDate = subDays(currentStartDate, 7);
+        
+        // 3. Format lại thành chuỗi yyyy-MM-dd
+        runStartDateStr = format(newStartDate, 'yyyy-MM-dd');
+        
+        console.log(`[Logic Daily] Đã lùi ngày bắt đầu lại 7 ngày: ${runStartDateStr}`);
+      }
 
     logger.info(`[Schedule ${scheduleId}] 🟢 Kích hoạt chạy từ ${runStartDateStr} đến ${runEndDateStr}`);
 
