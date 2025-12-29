@@ -5,27 +5,7 @@ import { taskSignal } from '../../utils/taskSignal.js';
 import { taskQueue } from '../../core/jobQueue.js';
 
 const CURRENT_TASK_PROPERTY = "TASK_MANAGER_CURRENT_TASK";
-const TASK_HISTORY_PROPERTY = "TASK_MANAGER_HISTORY";
-const TASK_PARAMS_PREFIX = "TASK_PARAMS_";
-const MAX_HISTORY_ENTRIES = 20;
 
-/**
- * Lấy lịch sử task của một user
- * @param {string} userId - ID của user (từ token)
- */
-// async function getTaskHistory(userId) {
-//   const user = await prisma.user.findUnique({
-//     where: { id: userId },
-//     select: { settings: true }
-//   });
-
-//   if (!user || !user.settings) {
-//     return []; // Trả về mảng rỗng nếu không có settings
-//   }
-
-//   // Trả về giá trị của key, hoặc mảng rỗng nếu key không tồn tại
-//   return user.settings[TASK_HISTORY_PROPERTY] || [];
-// }
 
 async function getTaskHistory(userId) {
   try {
@@ -77,34 +57,6 @@ async function getTaskHistory(userId) {
   }
 }
 
-
-// async function deleteTaskHistory(userId) {
-//   // 1. Lấy settings hiện tại
-//   const user = await prisma.user.findUnique({
-//     where: { id: userId },
-//     select: { settings: true }
-//   });
-
-//   const currentSettings = user?.settings || {};
-
-//   // 2. Kiểm tra xem key có tồn tại không
-//   if (!currentSettings[TASK_HISTORY_PROPERTY]) {
-//     logger.warn(`User ${userId} đã xóa lịch sử (không có gì để xóa).`);
-//     return "Lịch sử đã trống.";
-//   }
-
-//   // 3. Xóa key khỏi object
-//   delete currentSettings[TASK_HISTORY_PROPERTY];
-
-//   // 4. Cập nhật lại settings
-//   await prisma.user.update({
-//     where: { id: userId },
-//     data: { settings: currentSettings }
-//   });
-
-//   logger.info(`Đã xóa lịch sử task cho user ${userId}`);
-//   return "Đã xóa lịch sử thành công.";
-// }
 
 export async function deleteTaskHistory(userId) {
   try {
@@ -184,58 +136,14 @@ async function initiateTask(userId, taskData) {
   });
   const currentSettings = user?.settings || {};
 
-  // 1. Cập nhật History (Giữ nguyên)
-  // const currentHistory = currentSettings[TASK_HISTORY_PROPERTY] || [];
-  // const newHistoryEntry = {
-  //   taskId: taskId,
-  //   timestamp: createdAt,
-  //   description: description,
-  //   runType: runType,
-  //   status: "QUEUED",
-  //   message: "Đang chờ xử lý...",
-  // };
-  
-  // currentHistory.unshift(newHistoryEntry);
-  
-  // // Nếu history quá dài, cắt bớt
-  // if (currentHistory.length > MAX_HISTORY_ENTRIES) {
-  //   currentHistory.pop(); 
-  // }
-
-  // 2. [LOGIC MỚI] Dọn dẹp các key TASK_PARAMS cũ
-  // Lấy danh sách tất cả taskId đang có trong history (bao gồm cả cái mới)
-  // const validTaskIds = new Set(currentHistory.map(h => h.taskId));
   
   // Tạo một object settings mới để cập nhật
   const nextSettings = { ...currentSettings };
 
-  // Duyệt qua tất cả key trong settings hiện tại
-  // Object.keys(nextSettings).forEach(key => {
-  //   // Nếu key là một TASK_PARAM (bắt đầu bằng prefix)
-  //   if (key.startsWith(TASK_PARAMS_PREFIX)) {
-  //     // Trích xuất taskId từ key (ví dụ: TASK_PARAMS_123abc -> 123abc)
-  //     const existingTaskId = key.replace(TASK_PARAMS_PREFIX, '');
-      
-  //     // Nếu taskId này KHÔNG còn nằm trong danh sách lịch sử hợp lệ
-  //     if (!validTaskIds.has(existingTaskId)) {
-  //       delete nextSettings[key]; // Xóa nó đi
-  //       logger.info(`Đã dọn dẹp params cũ cho task ${existingTaskId}`);
-  //     }
-  //   }
-  // });
 
   // 3. Thêm các giá trị mới vào nextSettings
   nextSettings[CURRENT_TASK_PROPERTY] = newTask;
   
-  // nextSettings[TASK_HISTORY_PROPERTY] = currentHistory;
-  
-  // const taskParamsToSave = {
-  //   createdAt: createdAt,
-  //   taskType: taskType,
-  //   ...params,
-  // };
-  
-  // nextSettings[TASK_PARAMS_PREFIX + taskId] = taskParamsToSave;
 
   // 4. Lưu lại vào DB
   await prisma.user.update({
@@ -367,27 +275,6 @@ let accessToken;
   }
 }
 
-// async function getTaskParams(userId, taskId) {
-//   // 1. Lấy settings
-//   const user = await prisma.user.findUnique({
-//     where: { id: userId },
-//     select: { settings: true }
-//   });
-//   const settings = user?.settings || {};
-
-//   // 2. Xây dựng key và lấy dữ liệu
-//   const key = TASK_PARAMS_PREFIX + taskId;
-//   const paramsData = settings[key];
-
-//   // 3. Xử lý
-//   if (!paramsData) {
-//     // Ném lỗi 404 để controller bắt
-//     throw new Error(`Không tìm thấy cấu hình cho Task ID: ${taskId}`);
-//   }
-  
-//   // Dữ liệu đã là JSON, chỉ cần trả về
-//   return paramsData;
-// }
 
 export async function getTaskParams(userId, taskId) {
   // 1. Tìm task trong bảng TaskMetric
@@ -411,36 +298,6 @@ export async function getTaskParams(userId, taskId) {
   return task.inputParams || {};
 }
 
-// async function getTaskStatus(userId, taskId) {
-//   const user = await prisma.user.findUnique({
-//     where: { id: userId },
-//     select: { settings: true }
-//   });
-//   const settings = user?.settings || {};
-
-//   // 1. Kiểm tra task đang chạy (CURRENT_TASK)
-//   const currentTask = settings[CURRENT_TASK_PROPERTY];
-//   if (currentTask && currentTask.taskId === taskId) {
-//     // Trả về task đang chạy (với progress, message, v.v.)
-//     return currentTask; 
-//   }
-
-//   // 2. Nếu không, kiểm tra trong lịch sử (HISTORY)
-//   const history = settings[TASK_HISTORY_PROPERTY] || [];
-//   const historyEntry = history.find(h => h.taskId === taskId);
-  
-//   if (historyEntry) {
-//     // Trả về một object "giả-task" từ lịch sử
-//     return {
-//       taskId: taskId,
-//       status: historyEntry.status,
-//       progress: { message: historyEntry.message },
-//     };
-//   }
-
-//   // 3. Nếu không tìm thấy ở đâu cả
-//   throw new Error("Không tìm thấy Task ID.");
-// }
 
 export async function getTaskStatus(userId, taskId) {
   // 1. Lấy thông tin Task từ bảng Metric
