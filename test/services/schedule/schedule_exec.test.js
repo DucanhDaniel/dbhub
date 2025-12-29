@@ -10,7 +10,9 @@ const TEST_USER = {
     username: "schedule_runner",
     email: "ducanh2002add@gmail.com",
     password: "password123",
-    settings: { "TIKTOK_ACCESS_TOKEN": process.env.TIKTOK_ACCESS_TOKEN }
+    settings: { "TIKTOK_ACCESS_TOKEN": process.env.TIKTOK_ACCESS_TOKEN,
+        "FACEBOOK_ACCESS_TOKEN": process.env.FACEBOOK_ACCESS_TOKEN
+     }
 };
 
 describe('Schedule Execution Flow (E2E)', () => {
@@ -66,51 +68,21 @@ describe('Schedule Execution Flow (E2E)', () => {
                 cronExpression: "* * * * *", // Every minute
                 timezone: "Asia/Ho_Chi_Minh",
                 taskData: {
-                    sendEmail: true,
-                    taskType: "TIKTOK_GMV", 
-                    description: "TIKTOK_GMV TASK",
-                    params: { 
-                        "endDate": "2025-12-01",
-                        "startDate": "2025-12-01",
-                        "templateName": "GMV All Campaign Performance",
-                        "accountsToProcess": [
-                            {
-                                "id": "6967547145545105410",
-                                "name": "Test Advertiser"
-                            }
+                    // sendEmail: true,
+                        taskType: "FACEBOOK_FAD",
+                        params: {
+                        templateName: 'Campaign Daily Report',
+                        startDate: "2025-12-27",
+                        endDate: "2025-12-27",
+                        accountsToProcess: [
+                            { id: "act_948290596967304", name: "BM MẠNH SÁO 2" }
                         ],
-                        "shopsToProcess": [
-                            {
-                                "id": "7494600253418473607",
-                                "name": "Test Store"
-                            }
-                        ],
-                        "selectedFields": [
-                            "start_date",
-                            "end_date",
-                            "advertiser_id",
-                            "advertiser_name",
-                            "store_id",
-                            "store_name",
-                            "campaign_id",
-                            "stat_time_day",
-                            "campaign_name",
-                            "cost",
-                            "orders",
-                            "roi",
-                            "cost_per_order",
-                            "gross_revenue",
-                            "net_cost",
-                            "roas_bid",
-                            "operation_status",
-                            "schedule_type",
-                            "schedule_start_time",
-                            "schedule_end_time",
-                            "target_roi_budget",
-                            "bid_type",
-                            "max_delivery_budget"
-                        ]
-                    }
+                            selectedFields: [
+                                "id", "name", "account_id", "account_name", "date_start", "date_stop", "status", "effective_status", "daily_budget", "lifetime_budget", 
+                                "budget_remaining", "created_time", "spend", "impressions", "reach", "clicks", "ctr", "cpc", "cpm", "frequency", 
+                                "New Messaging Connections", "Cost per New Messaging", "Leads", "Cost Leads", "Purchases", "Cost Purchases", "Purchase Value", "Purchase ROAS", "Website Purchases", "On-Facebook Purchases"
+                            ]
+                        }
                 }
             });
         
