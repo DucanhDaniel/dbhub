@@ -40,7 +40,6 @@ services:
     command: redis-server --requirepass ${REDIS_PASSWORD}
     
     healthcheck:
-      # [NEW] Thêm tham số -a ${REDIS_PASSWORD} để xác thực 
       test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} set health_check 'ok' || exit 1"]
       interval: 10s
       timeout: 5s
@@ -88,6 +87,23 @@ services:
       container_name: frontend
       ports:
         - "3000:3000"
+  
+  facebook_batch_request_server:
+    image: phamducanh2k5/fb_batch_request_server:latest
+    container_name: facebook_batch_request_server
+    ports:
+      - "8010:8010" # ONLY FOR TESTING PURPOSES
+    environment:
+      - LOG_DIR=/app/logs
+    volumes:
+      - ./logs:/app/logs
+      - ./static:/app/static
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8010/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
 volumes:
   opendb_redis_data:

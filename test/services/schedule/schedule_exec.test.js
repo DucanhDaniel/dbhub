@@ -7,7 +7,7 @@ import { initializeWorker, taskQueue } from '../../../src/core/jobQueue.js';
 const app = createApiServer();
 
 const TEST_USER = {
-    username: "schedule_runner",
+    username: "schedule_runner_exec",
     email: "ducanh2002add@gmail.com",
     password: "password123",
     settings: { "TIKTOK_ACCESS_TOKEN": process.env.TIKTOK_ACCESS_TOKEN,

@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { processPoscakeJob } from '../../../src/services/pancake/index.js';
 
 // --- 1. CẤU HÌNH TEST ---
-const API_KEY = "594582e1efdd4a3eaae0c7a65a01134a";
+const API_KEY = process.env.POSCAKE_API_KEY;
 const SHOP_ID = "2443210"; 
 const USER_ID = "test-user-local"; 
 const TASK_ID = "test-task-local";

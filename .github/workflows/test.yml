@@ -39,6 +39,8 @@ jobs:
           echo "POSCAKE_API_KEY=${{ secrets.POSCAKE_API_KEY }}" >> .env
           echo "FACEBOOK_ACCESS_TOKEN=${{ secrets.FACEBOOK_ACCESS_TOKEN }}" >> .env
 
+          echo "BATCH_SERVER_URL=http://facebook_batch_request_server:8010" >> .env
+
           echo "ACCESS_TOKEN_EXPIRATION=15m" >> .env
           echo "REFRESH_TOKEN_EXPIRATION=7d" >> .env
 
