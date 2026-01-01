@@ -6,3 +6,5 @@ node_modules
 
 debug_data.json
 debug_tiktok_data.json
+
+logs/
