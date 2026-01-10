@@ -10,6 +10,7 @@ import { CONVERSION_METRICS_MAP } from '../constants.js';
 // Define execution parameters
 const BATCH_SIZE = 20; // Breakdown can be heavy, use smaller batch
 const SLEEP_TIME = 4000; // 4 seconds sleep
+const MAX_RETRIES = 3; // Maximum retry attempts for rate limiting
 
 /**
  * Processes all Breakdown reports (Age, Gender, Platform, Region).
@@ -69,23 +70,58 @@ export async function processGenericBreakdownReport(options, accessToken, task_l
     for (let i = 0; i < requestsForCurrentWave.length; i += BATCH_SIZE) {
       const batchSlice = requestsForCurrentWave.slice(i, i + BATCH_SIZE);
       const urlsForBatch = batchSlice.map(req => req.url);
-      
-      const responseJson = await fetchFacebookBatchApi(urlsForBatch, accessToken);
-      if (!responseJson || !responseJson.results) {
-        task_logger.warn(`Batch ${i/BATCH_SIZE + 1} failed or returned invalid data. Skipping.`);
+
+      let responseJson = null;
+      let success = false;
+
+      // Retry logic with exponential backoff
+      for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+        try {
+          responseJson = await fetchFacebookBatchApi(urlsForBatch, accessToken);
+          if (!responseJson || !responseJson.results) {
+            throw new Error("Invalid response from batch server.");
+          }
+
+          // Check for rate limit errors in batch results
+          const rateLimitError = responseJson.results.find(r =>
+            r.error && (r.error.code === 4 || r.error.code === 17 || r.error.code === 80004 || r.error.code === 32 || r.error.code === 613)
+          );
+
+          if (rateLimitError) {
+            throw new Error(`Rate limit detected: ${JSON.stringify(rateLimitError.error)}`);
+          }
+
+          success = true;
+          task_logger.info(`Batch ${i/BATCH_SIZE + 1} of wave ${waveCount} succeeded.`);
+          break;
+
+        } catch (e) {
+          task_logger.warn(`Batch ${i/BATCH_SIZE + 1} attempt ${attempt}/${MAX_RETRIES} failed: ${e.message}`);
+          if (attempt >= MAX_RETRIES) {
+            task_logger.error(`Batch ${i/BATCH_SIZE + 1} failed after ${MAX_RETRIES} attempts. Skipping.`);
+            break;
+          }
+          // Exponential backoff: 2^attempt * 2000ms
+          const backoffTime = Math.pow(2, attempt) * 2000;
+          task_logger.info(`Waiting ${backoffTime}ms before retry...`);
+          await new Promise(resolve => setTimeout(resolve, backoffTime));
+        }
+      }
+
+      if (!success || !responseJson || !responseJson.results) {
         continue;
       }
-      
-      const responsesWithMetadata = responseJson.results.map(res => ({ 
-        ...res, 
-        metadata: batchSlice[res.request_index].metadata 
+
+      const responsesWithMetadata = responseJson.results.map(res => ({
+        ...res,
+        metadata: batchSlice[res.request_index].metadata
       }));
 
       // Process results from this batch
       for (const response of responsesWithMetadata) {
         const { metadata, status_code, error, data: responseBody } = response;
         if (status_code !== 200) {
-          task_logger.warn(`Request failed (Code: ${status_code}). Error: ${JSON.stringify(error)}`);
+          task_logger.warn(`Request failed (Code: ${status_code}). Error: ${JSON.stringify(error)}. Metadata: ${metadata}`);
           continue;
         }
         if (!responseBody || !responseBody.data) continue;
