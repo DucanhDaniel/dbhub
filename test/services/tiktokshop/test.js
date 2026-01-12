@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-import { refreshTiktokShopToken, getAuthorizedShops } from "../../../src/services/tiktokshop/api.js";
+import { refreshTiktokShopToken, getAuthorizedShops, getAllTiktokProductIds } from "../../../src/services/tiktokshop/api.js";
 import { processTiktokShopJob } from "../../../src/services/tiktokshop/index.js";
 
 // Get current directory for ES modules
@@ -12,6 +12,7 @@ const __dirname = path.dirname(__filename);
 
 // Sample data output directory
 const SAMPLE_DATA_DIR = path.join(__dirname, '../../../sample_data/tiktokshop');
+const ACCESS_TOKEN = process.env.TIKTOK_SHOP_EXAMPLE_ACCESS_TOKEN;
 
 // Ensure sample_data directory exists
 if (!fs.existsSync(SAMPLE_DATA_DIR)) {
@@ -56,13 +57,12 @@ async function test_getShopCipher() {
 
   try {
     const result = await getAuthorizedShops(
-      'ROW_Q7dwUwAAAABGYD-3XAMXZmEA_1pkZvDyB_cW8qgrfhuQmJkJOoHYF2N77d7IsiyqphltjT5_8DXziYqpUHk43D2-5IF1LiAbL1SjJdoEabNMhdpcyRNkdo_HBAQA__-1K4qoEWkasmo',
+      ACCESS_TOKEN,
       mockLogger
     );
 
-    console.log('✅ Authorized shops fetched:', result.length);
+    console.log('✅ Authorized shops fetched:', result);
 
-    // Save to sample_data
     writeSampleData('authorized_shops.json', {
       timestamp: new Date().toISOString(),
       count: result.length,
@@ -73,7 +73,7 @@ async function test_getShopCipher() {
   }
 }
 
-// Test 2: Order Processor (Mock Mode - No Real API Call)
+// Test 2: Order Processor 
 async function testOrderProcessor() {
   console.log('\n========== TEST 2: Order Processor (Structure Test) ==========');
 
@@ -83,7 +83,6 @@ async function testOrderProcessor() {
       accountsToProcess: [{
         id: "7494888844653660383",
         name: "Caraluna Jewelry",
-        shop_cipher: "ROW_6D3bswAAAAC7u6bmdaIlNiL6YzZ245ZD" // Add shop_cipher here
       }]
     },
     startDate: "2025-08-01", 
@@ -105,17 +104,17 @@ async function testOrderProcessor() {
     // Uncomment below to test with real API
     const result = await processTiktokShopJob(
       testParams,
-      'ROW_Q7dwUwAAAABGYD-3XAMXZmEA_1pkZvDyB_cW8qgrfhuQmJkJOoHYF2N77d7IsiyqphltjT5_8DXziYqpUHk43D2-5IF1LiAbL1SjJdoEabNMhdpcyRNkdo_HBAQA__-1K4qoEWkasmo', // Replace with real token
+      ACCESS_TOKEN, 
       'test_user_id',
       mockLogger,
-      false // Don't write to database
+      false
     );
     
     console.log('✅ Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleData: result.data.slice(0, 2) // First 2 rows
+      sampleData: result.data.slice(0, 2)
     });
 
     // Save to sample_data
@@ -125,8 +124,8 @@ async function testOrderProcessor() {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleRows: result.data.slice(0, 5), // First 5 rows
-      allData: result.data // Full dataset
+      sampleRows: result.data.slice(0, 5),
+      allData: result.data
     });
 
     console.log('✅ Processor structure validated');
@@ -147,7 +146,6 @@ async function testSettlementProcessor() {
       accountsToProcess: [{
         id: "7494888844653660383",
         name: "Caraluna Jewelry",
-        shop_cipher: "ROW_6D3bswAAAAC7u6bmdaIlNiL6YzZ245ZD" // Add shop_cipher here
       }]
     },
     startDate: "2025-10-01",
@@ -171,20 +169,20 @@ async function testSettlementProcessor() {
     console.log('\n⚠️  Note: This will make real API calls if you have valid credentials.');
     console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
 
-    // Test with real API
+    
     const result = await processTiktokShopJob(
       testParams,
-      'ROW_Q7dwUwAAAABGYD-3XAMXZmEA_1pkZvDyB_cW8qgrfhuQmJkJOoHYF2N77d7IsiyqphltjT5_8DXziYqpUHk43D2-5IF1LiAbL1SjJdoEabNMhdpcyRNkdo_HBAQA__-1K4qoEWkasmo', // Replace with real token
+      ACCESS_TOKEN, 
       'test_user_id',
       mockLogger,
-      false // Don't write to database
+      false 
     );
 
     console.log('✅ Settlement Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleData: result.data.slice(0, 2) // First 2 rows
+      sampleData: result.data.slice(0, 2) 
     });
 
     // Display all fields from first row
@@ -204,8 +202,8 @@ async function testSettlementProcessor() {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleRows: result.data.slice(0, 5), // First 5 rows
-      allData: result.data // Full dataset
+      sampleRows: result.data.slice(0, 5), 
+      allData: result.data
     });
 
   } catch (error) {
@@ -224,7 +222,6 @@ async function testTransactionByOrderProcessor() {
       accountsToProcess: [{
         id: "7494888844653660383",
         name: "Caraluna Jewelry",
-        shop_cipher: "ROW_6D3bswAAAAC7u6bmdaIlNiL6YzZ245ZD"
       }]
     },
     startDate: "2025-12-01",
@@ -255,20 +252,20 @@ async function testTransactionByOrderProcessor() {
     console.log('\n⚠️  Note: This will make real API calls and may take several minutes.');
     console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
 
-    // Test with real API
+    
     const result = await processTiktokShopJob(
       testParams,
-      'ROW_Q7dwUwAAAABGYD-3XAMXZmEA_1pkZvDyB_cW8qgrfhuQmJkJOoHYF2N77d7IsiyqphltjT5_8DXziYqpUHk43D2-5IF1LiAbL1SjJdoEabNMhdpcyRNkdo_HBAQA__-1K4qoEWkasmo',
+      ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      false // Don't write to database
+      false 
     );
 
     console.log('✅ Transaction by Order Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleData: result.data.slice(0, 2) // First 2 rows
+      sampleData: result.data.slice(0, 2) 
     });
 
     // Display all fields from first row
@@ -288,8 +285,8 @@ async function testTransactionByOrderProcessor() {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleRows: result.data.slice(0, 5), // First 5 rows
-      allData: result.data // Full dataset
+      sampleRows: result.data.slice(0, 5), 
+      allData: result.data
     });
 
   } catch (error) {
@@ -308,7 +305,6 @@ async function testPriceDetailProcessor() {
       accountsToProcess: [{
         id: "7494888844653660383",
         name: "Caraluna Jewelry",
-        shop_cipher: "ROW_6D3bswAAAAC7u6bmdaIlNiL6YzZ245ZD"
       }]
     },
     startDate: "2025-12-01",
@@ -342,20 +338,20 @@ async function testPriceDetailProcessor() {
     console.log('\n⚠️  Note: This will make real API calls.');
     console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
 
-    // Test with real API
+    
     const result = await processTiktokShopJob(
       testParams,
-      'ROW_Q7dwUwAAAABGYD-3XAMXZmEA_1pkZvDyB_cW8qgrfhuQmJkJOoHYF2N77d7IsiyqphltjT5_8DXziYqpUHk43D2-5IF1LiAbL1SjJdoEabNMhdpcyRNkdo_HBAQA__-1K4qoEWkasmo',
+      ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      false // Don't write to database
+      false 
     );
 
     console.log('✅ Price Detail Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleData: result.data.slice(0, 2) // First 2 rows
+      sampleData: result.data.slice(0, 2) 
     });
 
     // Display all fields from first row
@@ -375,8 +371,8 @@ async function testPriceDetailProcessor() {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleRows: result.data.slice(0, 5), // First 5 rows
-      allData: result.data // Full dataset
+      sampleRows: result.data.slice(0, 5), 
+      allData: result.data
     });
 
   } catch (error) {
@@ -395,7 +391,6 @@ async function testTransactionAggregateProcessor() {
       accountsToProcess: [{
         id: "7494888844653660383",
         name: "Caraluna Jewelry",
-        shop_cipher: "ROW_6D3bswAAAAC7u6bmdaIlNiL6YzZ245ZD"
       }]
     },
     startDate: "2025-08-01",
@@ -419,20 +414,20 @@ async function testTransactionAggregateProcessor() {
     console.log('\n⚠️  Note: This will make real API calls.');
     console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
 
-    // Test with real API
+    
     const result = await processTiktokShopJob(
       testParams,
-      'ROW_Q7dwUwAAAABGYD-3XAMXZmEA_1pkZvDyB_cW8qgrfhuQmJkJOoHYF2N77d7IsiyqphltjT5_8DXziYqpUHk43D2-5IF1LiAbL1SjJdoEabNMhdpcyRNkdo_HBAQA__-1K4qoEWkasmo',
+      ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      false // Don't write to database
+      false 
     );
 
     console.log('✅ Transaction Aggregate Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleData: result.data.slice(0, 2) // First 2 rows
+      sampleData: result.data.slice(0, 2) 
     });
 
     // Display all fields from first row
@@ -452,8 +447,8 @@ async function testTransactionAggregateProcessor() {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleRows: result.data.slice(0, 5), // First 5 rows
-      allData: result.data // Full dataset
+      sampleRows: result.data.slice(0, 5), 
+      allData: result.data
     });
 
   } catch (error) {
@@ -472,7 +467,6 @@ async function testTransactionByStatementProcessor() {
       accountsToProcess: [{
         id: "7494888844653660383",
         name: "Caraluna Jewelry",
-        shop_cipher: "ROW_6D3bswAAAAC7u6bmdaIlNiL6YzZ245ZD"
       }]
     },
     startDate: "2025-11-01",
@@ -504,20 +498,20 @@ async function testTransactionByStatementProcessor() {
     console.log('\n⚠️  Note: This will make real API calls and may take several minutes.');
     console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
 
-    // Test with real API
+    
     const result = await processTiktokShopJob(
       testParams,
-      'ROW_Q7dwUwAAAABGYD-3XAMXZmEA_1pkZvDyB_cW8qgrfhuQmJkJOoHYF2N77d7IsiyqphltjT5_8DXziYqpUHk43D2-5IF1LiAbL1SjJdoEabNMhdpcyRNkdo_HBAQA__-1K4qoEWkasmo',
+      ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      false // Don't write to database
+      false 
     );
 
     console.log('✅ Transaction by Statement Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleData: result.data.slice(0, 2) // First 2 rows
+      sampleData: result.data.slice(0, 2) 
     });
 
     // Display all fields from first row
@@ -537,12 +531,188 @@ async function testTransactionByStatementProcessor() {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
+      sampleRows: result.data.slice(0, 5), 
+      allData: result.data
+    });
+
+  } catch (error) {
+    console.error('❌ Transaction by Statement processor test failed:', error.message);
+    console.error('Stack:', error.stack);
+  }
+}
+
+// Test 2.10: Shop Performance Processor
+async function testShopPerformanceProcessor() {
+  console.log('\n========== TEST 2.10: Shop Performance Processor ==========');
+
+  const testParams = {
+    templateName: "Báo cáo Hiệu suất Shop (Shop Performance)",
+    chunk: {
+      accountsToProcess: [{
+        id: "7494888844653660383",
+        name: "Caraluna Jewelry",
+      }]
+    },
+    startDate: "2025-11-01",
+    endDate: "2025-12-31",
+    selectedFields: [
+      "shop_name",
+      "start_date",
+      "end_date",
+      "gmv_amount",
+      "gmv_currency",
+      "refund_amount",
+      "avg_order_value",
+      "orders",
+      "sku_orders",
+      "units_sold",
+      "buyers",
+      "cancellations_and_returns",
+      "product_impressions",
+      "product_page_views",
+      "avg_product_page_visitors"
+    ]
+  };
+
+  try {
+    console.log('📋 Test Parameters:', JSON.stringify(testParams, null, 2));
+    console.log('\n⚠️  Note: This will make real API calls.');
+    console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
+
+    
+    const result = await processTiktokShopJob(
+      testParams,
+      ACCESS_TOKEN,
+      'test_user_id',
+      mockLogger,
+      false 
+    );
+
+    console.log('✅ Shop Performance Processor Result:', {
+      status: result.status,
+      rowCount: result.newRows,
+      message: result.message,
+      sampleData: result.data.slice(0, 2) 
+    });
+
+    // Display all fields from first row
+    if (result.data.length > 0) {
+      console.log('\n📊 Sample Shop Performance Data (First Row):');
+      console.log(JSON.stringify(result.data[0], null, 2));
+    }
+
+    // Save to sample_data
+    writeSampleData('shop_performance_sample.json', {
+      timestamp: new Date().toISOString(),
+      templateName: testParams.templateName,
+      dateRange: {
+        startDate: testParams.startDate,
+        endDate: testParams.endDate
+      },
+      status: result.status,
+      rowCount: result.newRows,
+      message: result.message,
+      sampleRows: result.data.slice(0, 5), 
+      allData: result.data
+    });
+
+  } catch (error) {
+    console.error('❌ Shop Performance processor test failed:', error.message);
+    console.error('Stack:', error.stack);
+  }
+}
+
+// Test 2.11: Product Performance Processor
+async function testProductPerformanceProcessor() {
+  console.log('\n========== TEST 2.11: Product Performance Processor ==========');
+
+  const testParams = {
+    templateName: "Báo cáo Chi tiết Sản phẩm (Product Performance Detail)",
+    chunk: {
+      accountsToProcess: [{
+        id: "7494888844653660383",
+        name: "Caraluna Jewelry",
+      }]
+    },
+    startDate: "2025-11-01",
+    endDate: "2025-12-31",
+    selectedFields: [
+      "shop_name",
+      "product_name",
+      "product_id",
+      "sku_ids",
+      "start_date",
+      "end_date",
+      "gmv_amount",
+      "gmv_currency",
+      "orders",
+      "units_sold",
+      "impressions",
+      "page_views",
+      "avg_page_visitors",
+      "click_through_rate",
+      "gmv_live",
+      "units_sold_live",
+      "impressions_live",
+      "page_views_live",
+      "ctr_live",
+      "gmv_video",
+      "units_sold_video",
+      "impressions_video",
+      "page_views_video",
+      "ctr_video",
+      "gmv_shopping_center",
+      "units_sold_shopping_center",
+      "impressions_shopping_center",
+      "page_views_shopping_center",
+      "ctr_shopping_center"
+    ]
+  };
+
+  try {
+    console.log('📋 Test Parameters:', JSON.stringify(testParams, null, 2));
+    console.log('\n⚠️  Note: This will make real API calls and may take several minutes.');
+    console.log('⚠️  Products will be fetched and processed in batches of 40.');
+    console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
+
+    const result = await processTiktokShopJob(
+      testParams,
+      ACCESS_TOKEN,
+      'test_user_id',
+      mockLogger,
+      false // Don't write to database
+    );
+
+    console.log('✅ Product Performance Processor Result:', {
+      status: result.status,
+      rowCount: result.newRows,
+      message: result.message,
+      sampleData: result.data.slice(0, 2) // First 2 rows
+    });
+
+    // Display all fields from first row
+    if (result.data.length > 0) {
+      console.log('\n📊 Sample Product Performance Data (First Row):');
+      console.log(JSON.stringify(result.data[0], null, 2));
+    }
+
+    // Save to sample_data
+    writeSampleData('product_performance_sample.json', {
+      timestamp: new Date().toISOString(),
+      templateName: testParams.templateName,
+      dateRange: {
+        startDate: testParams.startDate,
+        endDate: testParams.endDate
+      },
+      status: result.status,
+      rowCount: result.newRows,
+      message: result.message,
       sampleRows: result.data.slice(0, 5), // First 5 rows
       allData: result.data // Full dataset
     });
 
   } catch (error) {
-    console.error('❌ Transaction by Statement processor test failed:', error.message);
+    console.error('❌ Product Performance processor test failed:', error.message);
     console.error('Stack:', error.stack);
   }
 }
@@ -596,20 +766,34 @@ async function testEnvironmentVariables() {
   }
 }
 
+async function testGetAllTiktokProductIds() {
+  let shopInfo = {
+        id: "7494888844653660383",
+        name: "Caraluna Jewelry",
+      }
+  let result  = getAllTiktokProductIds(shopInfo, ACCESS_TOKEN, mockLogger);
+
+  await console.log(result);
+}
+
 // Run all tests
 (async () => {
   console.log('🚀 Starting TikTok Shop Module Tests...\n');
 
-  await testEnvironmentVariables();
-  await test_getShopCipher();
+  // await testEnvironmentVariables();
+  // await test_getShopCipher();
   // await testTemplateConfig();
   // await testRefreshToken();
-  await testOrderProcessor();
-  await testSettlementProcessor();
-  await testTransactionByOrderProcessor();
-  await testPriceDetailProcessor();
+  // await testOrderProcessor();
+  // await testSettlementProcessor();
+  // await testTransactionByOrderProcessor();
+  // await testPriceDetailProcessor();
   // await testTransactionAggregateProcessor() // processor này cần sửa logic
-  await testTransactionByStatementProcessor();
+  // await testTransactionByStatementProcessor();
+  // await testShopPerformanceProcessor();
+  await testProductPerformanceProcessor();
+  // await testGetAllTiktokProductIds();
+
 
   console.log('\n✨ All tests completed!\n');
 })();

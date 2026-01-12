@@ -5,6 +5,8 @@ import { processTransactionByOrder } from './processors/transaction_by_order.js'
 import { processPriceDetailReport } from './processors/price_detail.js';
 import { processTransactionAggregateReport } from './processors/transaction_aggregate.js';
 import { processTransactionByStatement } from './processors/transaction_by_statement.js';
+import { processShopPerformance } from './processors/shop_performance.js';
+import { processProductPerformance } from './processors/product_performance.js';
 
 /**
  * Main TikTok Shop job processor
@@ -100,12 +102,24 @@ export async function processTiktokShopJob(options, accessToken, userId, task_lo
       break;
 
     case "TTS_SHOP_PERFORMANCE_V202405":
-      // TODO: Implement shop performance processor
-      throw new Error(`Template type chưa được implement: ${templateConfig.type}`);
+      processorResult = await processShopPerformance(
+        options,
+        templateConfig,
+        accessToken,
+        userId,
+        task_logger
+      );
+      break;
 
     case "TTS_PRODUCT_DETAIL_PERFORMANCE_V202405":
-      // TODO: Implement product performance processor
-      throw new Error(`Template type chưa được implement: ${templateConfig.type}`);
+      processorResult = await processProductPerformance(
+        options,
+        templateConfig,
+        accessToken,
+        userId,
+        task_logger
+      );
+      break;
 
     case "TTS_AFFILIATE_ORDER_SEARCH":
       // TODO: Implement affiliate order processor
@@ -138,10 +152,9 @@ export { TIKTOK_SHOP_TEMPLATES_STRUCTURE } from './constants.js';
 export { getTiktokShopTemplateConfigByName } from './helpers.js';
 
 /**
- * Export shop authorization functions
+ * Export shop authorization and helper functions
  */
 export {
   getAuthorizedShops,
-  getShopCipherFromShopInfo,
-  clearShopListCache
+  getAllTiktokProductIds
 } from './api.js';

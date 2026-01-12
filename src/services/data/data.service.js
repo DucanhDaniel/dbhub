@@ -29,7 +29,7 @@ async function queryData(userId, { sheetName, limit, page }) {
       take: take,
       skip: skip,
       orderBy: {
-        createdAt: 'desc', 
+        updatedAt: 'desc', 
       },
     });
 

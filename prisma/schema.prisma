@@ -19,6 +19,7 @@ model FAD_CampaignOverviewReport {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin định danh
   id           String?
@@ -73,6 +74,7 @@ model FAD_CampaignPerformanceByAge {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin Chiến dịch
   campaign_id   String?
@@ -110,6 +112,7 @@ model FAD_CampaignPerformanceByGender {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin Chiến dịch
   campaign_id   String?
@@ -147,6 +150,7 @@ model FAD_CampaignPerformanceByPlatform {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin Định danh
   account_id    String?
@@ -189,6 +193,7 @@ model FAD_CampaignPerformanceByRegion {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin Chiến dịch
   campaign_id   String?
@@ -230,6 +235,7 @@ model FAD_AdSetPerformanceReport {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin định danh
   id            String?
@@ -284,6 +290,7 @@ model FAD_AdPerformanceReport {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin định danh
   id            String?
@@ -337,6 +344,7 @@ model FAD_AccountDailyReport {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin định danh
   account_id       String?
@@ -377,6 +385,7 @@ model FAD_CampaignDailyReport {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin định danh
   campaign_id   String?
@@ -418,6 +427,7 @@ model FAD_AdSetDailyReport {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Thông tin định danh
   id            String?
@@ -470,6 +480,7 @@ model FAD_AdDailyReport {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin định danh
   id            String?
@@ -520,6 +531,7 @@ model FAD_AdCreativeReport {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin định danh
   id            String?
@@ -577,6 +589,7 @@ model FAD_BmAndAdAccounts {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin Business Manager
   bm_id                    String?
@@ -612,6 +625,7 @@ model FBT_FbBillingData {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // === Các trường từ Sheet ===
   accountId           String? // "act_65024989..."
@@ -652,6 +666,7 @@ model MPI_BcTuongTacTangTruongCongDong {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Tương tác Trang
   page_daily_follows_unique   Int?
@@ -671,6 +686,7 @@ model MPI_BcHienThiTiepCanTrang {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Hiển thị (Impressions)
   page_impressions     Int?
@@ -689,6 +705,7 @@ model MPI_BcHieuSuatBaiVietTongHop {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Hiệu suất chính
   post_impressions        Int?
@@ -723,6 +740,7 @@ model MPI_BcPhanTichCamXucBaiViet {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Các loại Reactions
   post_reactions_like_total  Int?
@@ -741,6 +759,7 @@ model MPI_BcPhanTichFanTheoViTri {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Metric
   page_fans_country Json?
@@ -755,6 +774,7 @@ model MPI_BcPhanTichNguonLuotThichMoi {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Metric
   page_fan_adds_by_paid_non_paid_unique Json?
@@ -768,6 +788,7 @@ model MPI_BcHieuSuatVideoTungVideo {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 3. Tiếp cận & Lượt xem Video
   post_impressions_unique    Int?
@@ -791,6 +812,7 @@ model MPI_BcHieuSuatVideoTongHop {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Lượt xem Video
   page_video_views        Int?
@@ -814,6 +836,7 @@ model MPI_BcTongHopHieuSuatTrangNangCao {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // 1.Thông tin cơ bản
   platform  String?
@@ -857,6 +880,7 @@ model MPI_BcHieuSuatBaiVietLifetime {
   pkId String @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Chỉ số Hiệu suất
   post_impressions              Int?
@@ -881,6 +905,7 @@ model BCA_BCInfo {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Metrics
   bc_id       String?
@@ -904,6 +929,7 @@ model bca_bc_account_info {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Metrics
   advertiser_id   String?
@@ -933,6 +959,7 @@ model BCA_BCAssetInfo {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   bc_id       String?
@@ -963,6 +990,7 @@ model TTA_CampaignPerformance {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Thông tin Định danh (Dimensions)
   stat_time_day   DateTime?
@@ -1012,6 +1040,7 @@ model TTA_AdGroupPerformance {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   stat_time_day   DateTime?
@@ -1061,6 +1090,7 @@ model TTA_AdPerformance {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   stat_time_day   DateTime?
@@ -1113,6 +1143,7 @@ model TTA_CreativePerformance {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   ad_id           String?
@@ -1149,6 +1180,8 @@ model TTA_AudienceRegionReport {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
+
   // Dimensions
   campaign_id     String?
   province_id     String?
@@ -1198,6 +1231,7 @@ model TTA_AudienceCountryReport {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   stat_time_day   DateTime?
@@ -1238,6 +1272,7 @@ model TTA_AudienceAgeReport {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   stat_time_day   DateTime?
@@ -1279,6 +1314,7 @@ model TTA_AudienceGenderReport {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   stat_time_day   DateTime?
@@ -1319,6 +1355,7 @@ model TTA_AudienceAgeGenderReport {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   stat_time_day   DateTime?
@@ -1361,6 +1398,7 @@ model TTA_PlacementReport {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   campaign_id     String?
@@ -1390,6 +1428,7 @@ model TTA_PlatformReport {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   campaign_id     String?
@@ -1422,6 +1461,7 @@ model GMV_AllCampaignPerformance {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   campaign_id     String?
@@ -1459,6 +1499,7 @@ model GMV_LiveCampaignPerformance {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   campaign_id     String?
@@ -1496,6 +1537,7 @@ model GMV_ProductCampaignPerformance {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   campaign_id     String?
@@ -1534,6 +1576,7 @@ model GMV_ProductDetailReport {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   stat_time_day   DateTime?
@@ -1572,6 +1615,7 @@ model GMV_CreativeDetailReport {
   pkId      String   @id @default(uuid())
   user_id  String
   createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt
 
   // Dimensions
   campaign_id     String?
@@ -1674,6 +1718,7 @@ model POS_BasicReport {
   user_id   String
   task_id   String?
   createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) @updatedAt
 
   // --- 01. Thông tin Định danh & Hệ thống ---
   is_primary_row  Boolean?

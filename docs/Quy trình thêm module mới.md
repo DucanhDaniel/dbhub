@@ -23,7 +23,7 @@ Mỗi module cần có cấu trúc chuẩn trong `src/services/<tên-module>/`:
 ```
 
 ### Ví dụ tham khảo:
-- **Facebook**: [src/services/facebook/](src/services/facebook/)
+- **Facebook**: [/src/services/facebook/](src/services/facebook/)
   - Processors: accounts.js, billing.js, breakdown.js, daily.js, performance.js
 - **TikTok**: [src/services/tiktok/](src/services/tiktok/)
   - Processors: bca_report.js, gmv_basic_report.js, gmv_detail_report.js, tta_report.js
@@ -653,9 +653,7 @@ describe('<Module> - <Type> Processor', () => {
 
 ---
 
-## Kết luận
-
-Để thêm một module mới cùng cấp với facebook, tiktok, pancake, bạn cần:
+## Tóm lại
 
 1. **Tạo cấu trúc module** với 5 files chính + processors directory
 2. **Define templates** trong constants.js theo structure chuẩn
@@ -667,5 +665,3 @@ describe('<Module> - <Type> Processor', () => {
 8. **Đăng ký module** trong taskProcessor.js
 9. **Thêm environment variables**
 10. **Viết tests**
-
-Pattern này đã được chứng minh hiệu quả qua 3 modules hiện có và đảm bảo consistency, maintainability và scalability cho hệ thống.

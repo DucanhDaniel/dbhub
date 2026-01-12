@@ -375,11 +375,6 @@ export function createSignedRequestTTS(path, method, queryParams, accessToken) {
   };
 }
 
-/**
- * In-memory cache for authorized shops list
- * In a production environment, this should be replaced with Redis or a database
- */
-let shopListCache = {};
 
 /**
  * Get authorized shops list from TikTok Shop API
@@ -388,10 +383,9 @@ let shopListCache = {};
  *
  * @param {string} accessToken - TikTok Shop access token
  * @param {Object} task_logger - Logger instance
- * @param {string} cacheKey - Optional cache key (default: access_token hash)
  * @returns {Array} Array of shop objects with {id, name, region, type, cipher}
  */
-export async function getAuthorizedShops(accessToken, task_logger, cacheKey = null) {
+export async function getAuthorizedShops(accessToken, task_logger) {
   const path = "/authorization/202309/shops";
 
   try {
@@ -415,10 +409,6 @@ export async function getAuthorizedShops(accessToken, task_logger, cacheKey = nu
         cipher: shop.cipher // Important for future API calls
       }));
 
-      // Cache the shop list
-      const key = cacheKey || accessToken;
-      shopListCache[key] = shopList;
-
       if (task_logger) {
         task_logger.info(`[TTS] Fetched ${shopList.length} authorized shops`);
       }
@@ -435,73 +425,97 @@ export async function getAuthorizedShops(accessToken, task_logger, cacheKey = nu
   }
 }
 
+
 /**
- * Get shop cipher from cached shop list
- * This is an internal helper function used by getShopCipher
+ * Get all active TikTok Shop product IDs for a shop
+ * Retrieves all products with ACTIVATE status via pagination
  *
  * @param {Object} shopInfo - Shop information object
- * @param {string} cacheKey - Cache key to lookup
- * @returns {string|null} Shop cipher or null if not found
+ * @param {string} shopInfo.id - Shop ID
+ * @param {string} shopInfo.cipher - Shop cipher
+ * @param {string} shopInfo.shop_cipher - Alternative shop cipher field
+ * @param {string} accessToken - TikTok Shop access token
+ * @param {Object} task_logger - Logger instance
+ * @returns {Promise<Array>} Array of product objects with { id, name, skus }
  */
-function getShopCipherFromCache(shopInfo, cacheKey) {
-  if (!shopInfo || !shopInfo.id) return null;
+export async function getAllTiktokProductIds(shopInfo, accessToken, task_logger) {
+  const { getShopCipher } = await import('./utils.js');
 
-  try {
-    const cachedShops = shopListCache[cacheKey];
-    if (!cachedShops || !Array.isArray(cachedShops)) return null;
+  // Get shop cipher (updates shopInfo with shop_cipher if not present)
+  await getShopCipher(shopInfo, accessToken, task_logger);
+  const shopCipher = shopInfo.shop_cipher;
 
-    const found = cachedShops.find(s => String(s.id) === String(shopInfo.id));
-    if (found && found.cipher) {
-      return found.cipher;
+  let productIds = [];
+  let pageToken = "";
+  let hasMore = true;
+  let loopCount = 0;
+  const MAX_LOOPS = 50; // Safety limit to prevent infinite loops
+
+  task_logger.info(`[TTS PRODUCTS] Fetching all active products for shop: ${shopInfo.name}`);
+
+  while (hasMore && loopCount < MAX_LOOPS) {
+    loopCount++;
+
+    try {
+      // Call product search API
+      const requestBody = {
+        status: "ACTIVATE"
+      };
+
+      const queryParams = {
+        shop_cipher: String(shopCipher),
+        page_size: 100,
+        page_token: pageToken
+      };
+
+      const response = await fetchTiktokShopApi(
+        "/product/202309/products/search",
+        "POST",
+        queryParams,
+        requestBody,
+        accessToken,
+        task_logger
+      );
+
+      if (response.products && response.products.length > 0) {
+        response.products.forEach(product => {
+          // API returns product name as 'title', not 'name'
+          const productName = product.title || product.name || "Unknown Product";
+
+          // Extract SKU IDs
+          const skuIds = (product.skus || []).map(sku => sku.id).join(", ");
+
+          productIds.push({
+            id: product.id,
+            name: productName, // Store as 'name' for worker usage
+            skus: skuIds
+          });
+        });
+
+        task_logger.info(`[TTS PRODUCTS] Page ${loopCount}: Found ${response.products.length} products`);
+      }
+
+      // Check for next page
+      pageToken = response.next_page_token || "";
+      hasMore = !!pageToken;
+
+      // Add small delay between requests to avoid rate limiting
+      if (hasMore) {
+        await sleep(200); // 200ms delay
+      }
+
+    } catch (error) {
+      task_logger.warn(`[TTS PRODUCTS] Error fetching products page ${loopCount}: ${error.message}`);
+      hasMore = false; // Stop on error
     }
-  } catch (e) {
-    // Silently fail, will return null
   }
 
-  return null;
-}
-
-/**
- * Get shop cipher for API calls
- * Tries multiple sources in order:
- * 1. shopInfo.cipher (if already present)
- * 2. Cached shop list (from previous getAuthorizedShops call)
- * 3. Falls back to shopInfo.id
- *
- * @param {Object} shopInfo - Shop information object
- * @param {string} cacheKey - Optional cache key (default: checks all cached entries)
- * @returns {string} Shop cipher or ID
- */
-export function getShopCipherFromShopInfo(shopInfo, cacheKey = null) {
-  // Priority 1: Check if cipher is already in shopInfo
-  if (shopInfo.cipher) return shopInfo.cipher;
-
-  // Priority 2: Try to get from cache
-  if (cacheKey) {
-    const cachedCipher = getShopCipherFromCache(shopInfo, cacheKey);
-    if (cachedCipher) return cachedCipher;
-  } else {
-    // Try all cached entries
-    for (const key in shopListCache) {
-      const cachedCipher = getShopCipherFromCache(shopInfo, key);
-      if (cachedCipher) return cachedCipher;
-    }
+  if (loopCount >= MAX_LOOPS) {
+    task_logger.warn(`[TTS PRODUCTS] Reached maximum loop count (${MAX_LOOPS}). There may be more products.`);
   }
 
-  // Priority 3: Fallback to shop ID
-  return shopInfo.id;
-}
-
-/**
- * Clear shop list cache
- * @param {string} cacheKey - Optional specific key to clear, if not provided clears all
- */
-export function clearShopListCache(cacheKey = null) {
-  if (cacheKey) {
-    delete shopListCache[cacheKey];
-  } else {
-    shopListCache = {};
-  }
+  task_logger.info(`[TTS PRODUCTS] Total products fetched: ${productIds.length}`);
+  return productIds;
 }
 
 export { refreshTiktokShopToken };

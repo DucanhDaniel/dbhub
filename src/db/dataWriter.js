@@ -492,14 +492,20 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
 
         // Xác định các cột cần Update (SET ... = EXCLUDED...)
         // Chúng ta update tất cả các cột TRỪ các cột nằm trong conflictTarget (khóa chính)
-        const columnsToUpdate = finalColumns.filter(col => !conflictTarget.includes(col));
+        const columnsToUpdate = finalColumns.filter(col => 
+            !conflictTarget.includes(col) && col !== 'updatedAt' && col !== 'createdAt'
+        );
 
         let updateClause = "";
         if (columnsToUpdate.length > 0) {
-          // Cú pháp: "column_name" = EXCLUDED."column_name"
-          // EXCLUDED tham chiếu đến giá trị mới đang cố gắng insert vào
-          const setStatements = columnsToUpdate.map(col => `"${col}" = EXCLUDED."${col}"`).join(", ");
-          updateClause = `DO UPDATE SET ${setStatements}`;
+
+          const setStatements = columnsToUpdate.map(col => `"${col}" = EXCLUDED."${col}"`);
+
+          setStatements.push(`"updatedAt" = CURRENT_TIMESTAMP`);
+
+          // 3. Nối lại thành chuỗi
+          updateClause = `DO UPDATE SET ${setStatements.join(", ")}`;
+
         } else {
           // Trường hợp hiếm: Bảng chỉ toàn khóa chính, không có dữ liệu khác để update
           updateClause = `DO NOTHING`;
@@ -516,8 +522,6 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
         // 7. Thực thi lệnh UPSERT
         const resultCount = await tx.$executeRawUnsafe(upsertSql, ...allInsertValues);
 
-        // Lưu ý: Với Upsert, Postgres có thể trả về số row bị ảnh hưởng khó đoán hơn (đôi khi update tính là 1, insert tính là 1)
-        // Tuy nhiên executeRawUnsafe thường trả về tổng số row inserted hoặc updated.
         totalUpsertedCount += resultCount;
         
         console.log(`   ... Chunk ${index + 1} done. Rows processed: ${resultCount}`);

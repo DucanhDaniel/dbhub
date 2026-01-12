@@ -18,7 +18,10 @@ import { formatTimestamp, getShopCipher, dateToTimestamp, sleep } from '../utils
 export async function processTransactionByStatement(params, config, accessToken, userId, task_logger) {
   const { chunk, startDate, endDate, selectedFields, templateName } = params;
   const shopInfo = chunk.accountsToProcess[0];
-  const shopCipher = getShopCipher(shopInfo);
+
+  // Get shop cipher (updates shopInfo with shop_cipher if not present)
+  await getShopCipher(shopInfo, accessToken, task_logger);
+  const shopCipher = shopInfo.shop_cipher;
 
   task_logger.info(`[TTS TRANSACTION STMT] Processing ${templateName} for shop: ${shopInfo.name}`);
 
