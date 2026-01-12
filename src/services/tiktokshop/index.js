@@ -7,6 +7,7 @@ import { processTransactionAggregateReport } from './processors/transaction_aggr
 import { processTransactionByStatement } from './processors/transaction_by_statement.js';
 import { processShopPerformance } from './processors/shop_performance.js';
 import { processProductPerformance } from './processors/product_performance.js';
+import { TTS_TEMPLATE_FIELD_MAPPINGS } from './constants.js';
 
 /**
  * Main TikTok Shop job processor
@@ -129,7 +130,40 @@ export async function processTiktokShopJob(options, accessToken, userId, task_lo
       throw new Error(`Template type không hỗ trợ: "${templateConfig.type}"`);
   }
 
-  // 3. Handle database write (if enabled)
+  // 3. Map selectedFields to snake_case and filter result.data
+  if (processorResult && processorResult.data && options.selectedFields && options.selectedFields.length > 0) {
+    const fieldMapping = TTS_TEMPLATE_FIELD_MAPPINGS[templateConfig.type];
+
+    if (fieldMapping) {
+      // Map selectedFields từ display name sang snake_case
+      const mappedFields = options.selectedFields
+        .map(field => fieldMapping[field])
+        .filter(field => field !== undefined); // Remove fields that don't have mapping
+
+      if (mappedFields.length > 0) {
+        task_logger.info(`[TTS] Filtering ${processorResult.data.length} rows to ${mappedFields.length} selected fields`);
+
+        // Filter mỗi row trong result.data để chỉ giữ lại các field được chọn
+        processorResult.data = processorResult.data.map(row => {
+          const filteredRow = {};
+          mappedFields.forEach(field => {
+            if (row.hasOwnProperty(field)) {
+              filteredRow[field] = row[field];
+            }
+          });
+          return filteredRow;
+        });
+
+        task_logger.info(`[TTS] Data filtered successfully`);
+      } else {
+        task_logger.warn(`[TTS] No valid mapped fields found. Returning all fields.`);
+      }
+    } else {
+      task_logger.warn(`[TTS] No field mapping found for template type: ${templateConfig.type}`);
+    }
+  }
+
+  // 4. Handle database write (if enabled)
   if (writeData && processorResult) {
     if (processorResult.status !== "SUCCESS") {
       throw new Error(processorResult.message || "Processor failed");

@@ -27,16 +27,41 @@ const mockLogger = {
   error: (msg) => console.error(`[ERROR] ${msg}`)
 };
 
-/**
- * Helper function to write test output to sample_data folder
- * @param {string} filename - Output filename
- * @param {Object} data - Data to write
- */
-function writeSampleData(filename, data) {
-  const filepath = path.join(SAMPLE_DATA_DIR, filename);
-  fs.writeFileSync(filepath, JSON.stringify(data, null, 2), 'utf8');
-  console.log(`💾 Saved sample data to: ${filepath}`);
+
+async function writeSampleData(filename, data, mode = 'FILE', templateName = null, userId = null) {
+  if (mode === 'FILE') {
+    // Mode 1: Ghi ra file JSON
+    const filepath = path.join(SAMPLE_DATA_DIR, filename);
+    fs.writeFileSync(filepath, JSON.stringify(data, null, 2), 'utf8');
+    console.log(`💾 Saved sample data to FILE: ${filepath}`);
+  } 
+  else if (mode === 'DB') {
+    // Mode 2: Ghi vào database
+    if (!templateName || !userId) {
+      console.error('❌ Mode DB requires templateName and userId');
+      return;
+    }
+    
+    const { writeDataToDatabase } = await import('../../../src/db/dataWriter.js');
+    
+    console.log(`💾 Writing sample data to DATABASE...`);
+    console.log(`   Template: ${templateName}`);
+    console.log(`   User ID: ${userId}`);
+    console.log(`   Rows: ${data.length}`);
+    
+    const result = await writeDataToDatabase(templateName, data, userId);
+    
+    if (result.success) {
+      console.log(`✅ Successfully wrote ${result.count} rows to database`);
+    } else {
+      console.error(`❌ Failed to write to database: ${result.error}`);
+    }
+  }
+  else {
+    console.error(`❌ Invalid mode: ${mode}. Use 'FILE' or 'DB'`);
+  }
 }
+
 
 // Test 1: Refresh Token
 async function testRefreshToken() {
@@ -74,11 +99,11 @@ async function test_getShopCipher() {
 }
 
 // Test 2: Order Processor 
-async function testOrderProcessor() {
+async function testOrderProcessorFullData() {
   console.log('\n========== TEST 2: Order Processor (Structure Test) ==========');
 
   const testParams = {
-    templateName: "Báo cáo Đơn hàng (Tổng hợp 1 dòng/đơn)",
+    templateName: "Báo cáo Đơn hàng (Đầy đủ - Có cờ lọc)",
     chunk: {
       accountsToProcess: [{
         id: "7494888844653660383",
@@ -88,11 +113,14 @@ async function testOrderProcessor() {
     startDate: "2025-08-01", 
     endDate: "2025-12-07",
     selectedFields: [
-      "Order ID",
-      "Order Status",
-      "Product Name",
-      "Total Amount",
-      "Created Time"
+"Row Index", "Order ID", "Order Status", "Order Type", "shop_name", 
+"Created Time", "Paid Time", "RTS Time", "Shipped Time", "Delivered Time", 
+"Completed Time", "Cancelled Time", "Updated Time", "RTS SLA Time", "TTS SLA Time", "Delivery SLA Time", "Cancel SLA Time", "Auto Cancel Time", "Currency", "Total Amount", 
+"Sub Total", "Order Original Price", "Payment Method", "Is COD?", "Shipping Fee", "Original Shipping Fee", "Tax Amount", "Product Tax", "Shipping Tax", "Small Order Fee", 
+"Retail Delivery Fee", "Insurance Fee", "Seller Discount", "Platform Discount", "Shipping Seller Discount", "Shipping Platform Discount", "Fulfillment Type", "Delivery Type", "Delivery Option", "Shipping Provider", 
+"Tracking Number", "Warehouse ID", "Buyer UID", "Buyer Name", "Buyer Message", "Recipient Name", "Recipient Phone", "Full Address", "Postal Code", "Region/State", 
+"City/Town", "District", "Product Name", "SKU Name", "Seller SKU", "Quantity", "Item Status", "Item Sale Price", "Item Original Price", "Item Platform Disc.", 
+"Item Seller Disc.", "Product ID", "SKU ID", "Package ID", "Package Status", "Item Cancel Reason", "SKU Image (H.ảnh)"
     ]
   };
 
@@ -118,15 +146,125 @@ async function testOrderProcessor() {
     });
 
     // Save to sample_data
-    writeSampleData('order_report_sample.json', {
-      timestamp: new Date().toISOString(),
-      templateName: testParams.templateName,
+    await writeSampleData(
+      'Báo_cáo_Đơn_hàng_(Đầy đủ_-_Có_cờ_lọc).json',  // filename (optional khi mode DB, để log)
+      result.data,                    // data array
+      'DB',                         // mode
+      'Báo cáo Đơn hàng (Đầy đủ - Có cờ lọc)',           // template name
+      'user123'                     // user ID
+    );
+
+    console.log('✅ Processor structure validated');
+
+  } catch (error) {
+    console.error('❌ Processor test failed:', error.message);
+    console.error('Stack:', error.stack);
+  }
+}
+
+async function testOrderProcessor1Row1Order() {
+  console.log('\n========== TEST 2: Order Processor (Structure Test) ==========');
+
+  const testParams = {
+    templateName: "Báo cáo Đơn hàng (Tổng hợp 1 dòng/đơn)",
+    chunk: {
+      accountsToProcess: [{
+        id: "7494888844653660383",
+        name: "Caraluna Jewelry",
+      }]
+    },
+    startDate: "2025-08-01", 
+    endDate: "2025-12-07",
+    selectedFields: [
+"Order ID", "Status", "Order Type", "Buyer UID", "Item Summary (Tóm tắt SP)", "Created Time", "Paid Time", "Shipped Time", "Delivered Time", "Completed Time", 
+"Total Amount", "Product Original Price", "Shipping Fee", "Seller Discount", "Platform Discount", "Payment Method"
+    ]
+  };
+
+  try {
+    console.log('📋 Test Parameters:', JSON.stringify(testParams, null, 2));
+    console.log('\n⚠️  Note: This will make real API calls if you have valid credentials.');
+    console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
+
+    // Uncomment below to test with real API
+    const result = await processTiktokShopJob(
+      testParams,
+      ACCESS_TOKEN, 
+      'test_user_id',
+      mockLogger,
+      false
+    );
+    
+    console.log('✅ Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleRows: result.data.slice(0, 5),
-      allData: result.data
+      sampleData: result.data.slice(0, 2)
     });
+
+    // Save to sample_data
+    await writeSampleData(
+      'Báo cáo Đơn hàng (Tổng hợp 1 dòngđơn).json',  // filename (optional khi mode DB, để log)
+      result.data,                    // data array
+      'DB',                         // mode
+      'Báo cáo Đơn hàng (Tổng hợp 1 dòng/đơn)',           // template name
+      'user123'                     // user ID
+    );
+
+    console.log('✅ Processor structure validated');
+
+  } catch (error) {
+    console.error('❌ Processor test failed:', error.message);
+    console.error('Stack:', error.stack);
+  }
+}
+
+async function testOrderProcessor1Row1Prod() {
+  console.log('\n========== TEST 2: Order Processor (Structure Test) ==========');
+
+  const testParams = {
+    templateName: "Báo cáo Đơn hàng (Chi tiết 1 dòng/SP)",
+    chunk: {
+      accountsToProcess: [{
+        id: "7494888844653660383",
+        name: "Caraluna Jewelry",
+      }]
+    },
+    startDate: "2025-08-01", 
+    endDate: "2025-12-07",
+    selectedFields: [
+"Row Index", "Product Name", "SKU Name", "Seller SKU", "Quantity", "Item Sale Price", "Item Status", "Order ID", "Status", "Created Time", "Total Amount"    ]
+  };
+
+  try {
+    console.log('📋 Test Parameters:', JSON.stringify(testParams, null, 2));
+    console.log('\n⚠️  Note: This will make real API calls if you have valid credentials.');
+    console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
+
+    // Uncomment below to test with real API
+    const result = await processTiktokShopJob(
+      testParams,
+      ACCESS_TOKEN, 
+      'test_user_id',
+      mockLogger,
+      false
+    );
+    
+    console.log('✅ Processor Result:', {
+      status: result.status,
+      rowCount: result.newRows,
+      message: result.message,
+      sampleData: result.data.slice(0, 2)
+    });
+
+    // Save to sample_data
+    await writeSampleData(
+      'Báo cáo Đơn hàng (Chi tiết 1 dòngSP).json',  // filename (optional khi mode DB, để log)
+      result.data,                    // data array
+      'DB',                         // mode
+      'Báo cáo Đơn hàng (Chi tiết 1 dòng/SP)',           // template name
+      'user123'                     // user ID
+    );
 
     console.log('✅ Processor structure validated');
 
@@ -192,19 +330,9 @@ async function testSettlementProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('settlement_report_sample.json', {
-      timestamp: new Date().toISOString(),
-      templateName: testParams.templateName,
-      dateRange: {
-        startDate: testParams.startDate,
-        endDate: testParams.endDate
-      },
-      status: result.status,
-      rowCount: result.newRows,
-      message: result.message,
-      sampleRows: result.data.slice(0, 5), 
-      allData: result.data
-    });
+    writeSampleData('Báo cáo Quyết toán (Settlements).json', result.data, "DB",
+      "Báo cáo Quyết toán (Settlements)", "test-user"
+    );
 
   } catch (error) {
     console.error('❌ Settlement processor test failed:', error.message);
@@ -224,26 +352,13 @@ async function testTransactionByOrderProcessor() {
         name: "Caraluna Jewelry",
       }]
     },
-    startDate: "2025-12-01",
+    startDate: "2025-08-01",
     endDate: "2025-12-31",
     selectedFields: [
-      "order_id",
-      "sku_id",
-      "sku_name",
-      "product_name",
-      "quantity",
-      "statement_id",
-      "currency",
-      "settlement_amount",
-      "revenue_amount",
-      "shipping_cost_amount",
-      "fee_tax_amount",
-      "subtotal_before_discount",
-      "seller_discount",
-      "actual_shipping_fee",
-      "platform_commission",
-      "order_create_time",
-      "order_update_time"
+"Order ID", "SKU ID", "Statement ID", "shop_name", "Product Name", "SKU Name", "Quantity", "Order Create Time", "Order Update Time", "Currency", 
+"Settlement Amount", "Revenue Amount", "Shipping Cost Amount", "Fee & Tax Amount", "Subtotal Before Disc.", "Seller Discount", "Refund Subtotal Before Disc.", "Refund Seller Discount", "Actual Shipping Fee", "Shipping Fee Discount", 
+"Customer Paid Shipping", "Return Shipping Fee", "Platform Shipping Disc.", "Seller Shipping Disc.", "Platform Commission", "Affiliate Commission", "Transaction Fee", "SFP Service Fee", "Free Shipping Fee", "Commission Adjustment", 
+"VAT Amount", "WHT Amount"
     ]
   };
 
@@ -275,19 +390,9 @@ async function testTransactionByOrderProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('transaction_by_order_sample.json', {
-      timestamp: new Date().toISOString(),
-      templateName: testParams.templateName,
-      dateRange: {
-        startDate: testParams.startDate,
-        endDate: testParams.endDate
-      },
-      status: result.status,
-      rowCount: result.newRows,
-      message: result.message,
-      sampleRows: result.data.slice(0, 5), 
-      allData: result.data
-    });
+    writeSampleData('Báo cáo Giao dịch theo Đơn hàng (Transaction by Order).json', result.data, 
+      "DB", "Báo cáo Giao dịch theo Đơn hàng (Transaction by Order)", "user-id"
+    );
 
   } catch (error) {
     console.error('❌ Transaction by Order processor test failed:', error.message);
@@ -307,29 +412,12 @@ async function testPriceDetailProcessor() {
         name: "Caraluna Jewelry",
       }]
     },
-    startDate: "2025-12-01",
+    startDate: "2025-08-01",
     endDate: "2025-12-31",
     selectedFields: [
-      "order_id",
-      "currency",
-      "total_amount",
-      "payment_amount",
-      "net_price_amount",
-      "sku_list_price",
-      "sku_sale_price",
-      "sub_total",
-      "subtotal_deduction_seller",
-      "subtotal_deduction_platform",
-      "voucher_deduction_seller",
-      "voucher_deduction_platform",
-      "tax_amount",
-      "tax_rate",
-      "subtotal_tax_amount",
-      "original_shipping_fee",
-      "shipping_fee",
-      "shipping_seller_discount",
-      "shipping_platform_discount",
-      "cod_fee"
+"Order ID", "shop_name", "Currency", "Total Amount", "Payment Amount", "Net Price Amount", "SKU List Price", "SKU Sale Price", "Sub Total", "Seller Discount (Subtotal)", 
+"Platform Discount (Subtotal)", "Voucher Deduction Seller", "Voucher Deduction Platform", "Tax Amount", "Tax Rate", "Subtotal Tax Amount", "Original Shipping Fee", "Shipping Fee", "Shipping Seller Discount", "Shipping Platform Discount", 
+"Shipping Platform Voucher Discount", "COD Fee", "COD Fee Net Amount", "Gift Original Price", "Gift Net Price"
     ]
   };
 
@@ -361,19 +449,9 @@ async function testPriceDetailProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('price_detail_sample.json', {
-      timestamp: new Date().toISOString(),
-      templateName: testParams.templateName,
-      dateRange: {
-        startDate: testParams.startDate,
-        endDate: testParams.endDate
-      },
-      status: result.status,
-      rowCount: result.newRows,
-      message: result.message,
-      sampleRows: result.data.slice(0, 5), 
-      allData: result.data
-    });
+    writeSampleData('Báo cáo Chi tiết Tài chính (Price Detail By Order ID).json', result.data, 
+      "DB", "Báo cáo Chi tiết Tài chính (Price Detail By Order ID)", "test-user"
+    );
 
   } catch (error) {
     console.error('❌ Price Detail processor test failed:', error.message);
@@ -469,27 +547,17 @@ async function testTransactionByStatementProcessor() {
         name: "Caraluna Jewelry",
       }]
     },
-    startDate: "2025-11-01",
+    startDate: "2025-08-01",
     endDate: "2025-12-31",
     selectedFields: [
-      "statement_id",
-      "transaction_id",
-      "order_id",
-      "sku_id",
-      "transaction_type",
-      "currency",
-      "settlement_amount",
-      "revenue_amount",
-      "shipping_cost_amount",
-      "fee_tax_amount",
-      "subtotal_before_discount",
-      "seller_discount",
-      "actual_shipping_fee",
-      "platform_commission",
-      "transaction_fee",
-      "affiliate_commission",
-      "transaction_time",
-      "order_create_time",
+"Statement ID", "Order ID", "SKU ID", "Transaction ID", "shop_name", "Transaction Type", "Transaction Time", "Order Create Time", "Currency", "Settlement Amount", 
+"Revenue Amount", "Shipping Cost Amount", "Fee & Tax Amount", "Adjustment Amount", "Subtotal Before Disc.", "Refund Subtotal Before Disc.", "Seller Discount", "Seller Discount Refund", "COD Service Fee", "Refund COD Service Fee", 
+"Actual Shipping Fee", "Shipping Fee Discount", "Customer Paid Shipping", "Return Shipping Fee", "Replacement Shipping Fee", "Exchange Shipping Fee", "Signature Confirmation Fee", "Shipping Insurance Fee", "Return Shipping Label Fee", "Seller Self Shipping Fee", 
+"Return Shipping Paid by Buyer", "Failed Delivery Subsidy", "Free Shipping Fee", "Free Return Subsidy", "Platform Commission", "Referral Fee", "Refund Admin Fee", "Transaction Fee", "Credit Card Handling Fee", "Affiliate Commission", 
+"Affiliate Com. Before PIT", "Affiliate Partner Com.", "Affiliate Ads Com.", "SFP Service Fee", "Live Specials Fee", "Bonus Cashback Fee", "Mall Service Fee", "Voucher Xtra Fee", "Flash Sales Fee", "Cofunded Promotion Fee", 
+"Pre-order Fee", "TSP Commission", "DT Handling Fee", "EPR POB Fee", "Fee Per Item Sold", "Seller Paylater Fee", "Cofunded Creator Bonus", "Dynamic Commission", "External Affiliate Fee", "VN Fix Infrastructure Fee", 
+"Affiliate Com. Deposit", "Affiliate Com. Release", "Tap Shop Ads Com.", "Shipping Guarantee Fee", "Installation Service Fee", "Campaign Resource Fee", "VAT Amount", "Import VAT", "Customs Duty", "Customs Clearance", 
+"SST Amount", "GST Amount", "IVA Amount", "ISR Amount", "Anti-dumping Duty", "Local VAT", "PIT Amount"
     ]
   };
 
@@ -521,19 +589,9 @@ async function testTransactionByStatementProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('transaction_by_statement_sample.json', {
-      timestamp: new Date().toISOString(),
-      templateName: testParams.templateName,
-      dateRange: {
-        startDate: testParams.startDate,
-        endDate: testParams.endDate
-      },
-      status: result.status,
-      rowCount: result.newRows,
-      message: result.message,
-      sampleRows: result.data.slice(0, 5), 
-      allData: result.data
-    });
+    writeSampleData('Báo cáo Giao dịch theo Kỳ Quyết toán (Transaction by Statement).json', result.data,
+      "DB", "Báo cáo Giao dịch theo Kỳ Quyết toán (Transaction by Statement)", "test-user"
+    );
 
   } catch (error) {
     console.error('❌ Transaction by Statement processor test failed:', error.message);
@@ -556,21 +614,8 @@ async function testShopPerformanceProcessor() {
     startDate: "2025-11-01",
     endDate: "2025-12-31",
     selectedFields: [
-      "shop_name",
-      "start_date",
-      "end_date",
-      "gmv_amount",
-      "gmv_currency",
-      "refund_amount",
-      "avg_order_value",
-      "orders",
-      "sku_orders",
-      "units_sold",
-      "buyers",
-      "cancellations_and_returns",
-      "product_impressions",
-      "product_page_views",
-      "avg_product_page_visitors"
+"Start Date", "End Date", "shop_name", "GMV Amount", "GMV Currency", "Refund Amount", "Avg Order Value", "Orders", "SKU Orders", "Units Sold", 
+"Buyers", "Cancellations & Returns", "Product Impressions", "Product Page Views", "Avg Product Page Visitors"
     ]
   };
 
@@ -602,19 +647,9 @@ async function testShopPerformanceProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('shop_performance_sample.json', {
-      timestamp: new Date().toISOString(),
-      templateName: testParams.templateName,
-      dateRange: {
-        startDate: testParams.startDate,
-        endDate: testParams.endDate
-      },
-      status: result.status,
-      rowCount: result.newRows,
-      message: result.message,
-      sampleRows: result.data.slice(0, 5), 
-      allData: result.data
-    });
+    writeSampleData('Báo cáo Hiệu suất Shop (Shop Performance).json', result.data, "DB", 
+      "Báo cáo Hiệu suất Shop (Shop Performance)", "test-user"
+    );
 
   } catch (error) {
     console.error('❌ Shop Performance processor test failed:', error.message);
@@ -637,35 +672,9 @@ async function testProductPerformanceProcessor() {
     startDate: "2025-11-01",
     endDate: "2025-12-31",
     selectedFields: [
-      "shop_name",
-      "product_name",
-      "product_id",
-      "sku_ids",
-      "start_date",
-      "end_date",
-      "gmv_amount",
-      "gmv_currency",
-      "orders",
-      "units_sold",
-      "impressions",
-      "page_views",
-      "avg_page_visitors",
-      "click_through_rate",
-      "gmv_live",
-      "units_sold_live",
-      "impressions_live",
-      "page_views_live",
-      "ctr_live",
-      "gmv_video",
-      "units_sold_video",
-      "impressions_video",
-      "page_views_video",
-      "ctr_video",
-      "gmv_shopping_center",
-      "units_sold_shopping_center",
-      "impressions_shopping_center",
-      "page_views_shopping_center",
-      "ctr_shopping_center"
+"Product Name", "Product ID", "SKU ID", "shop_name", "Start Date", "End Date", "GMV Amount", "GMV Currency", "Orders", "Units Sold", 
+"Impressions", "Page Views", "Click Through Rate", "Avg Page Visitors", "GMV (Live)", "Units Sold (Live)", "Impressions (Live)", "Page Views (Live)", "CTR (Live)", "GMV (Video)", 
+"Units Sold (Video)", "Impressions (Video)", "Page Views (Video)", "CTR (Video)", "GMV (Shopping Center)", "Units Sold (Shopping Center)", "Impressions (Shopping Center)", "Page Views (Shopping Center)", "CTR (Shopping Center)"
     ]
   };
 
@@ -697,19 +706,9 @@ async function testProductPerformanceProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('product_performance_sample.json', {
-      timestamp: new Date().toISOString(),
-      templateName: testParams.templateName,
-      dateRange: {
-        startDate: testParams.startDate,
-        endDate: testParams.endDate
-      },
-      status: result.status,
-      rowCount: result.newRows,
-      message: result.message,
-      sampleRows: result.data.slice(0, 5), // First 5 rows
-      allData: result.data // Full dataset
-    });
+    writeSampleData('Báo cáo Chi tiết Sản phẩm (Product Performance Detail).json', result.data,
+      "DB", "Báo cáo Chi tiết Sản phẩm (Product Performance Detail)", "test-user"
+    );
 
   } catch (error) {
     console.error('❌ Product Performance processor test failed:', error.message);
@@ -773,7 +772,7 @@ async function testGetAllTiktokProductIds() {
       }
   let result  = getAllTiktokProductIds(shopInfo, ACCESS_TOKEN, mockLogger);
 
-  await console.log(result);
+  console.log(result);
 }
 
 // Run all tests
@@ -784,14 +783,16 @@ async function testGetAllTiktokProductIds() {
   // await test_getShopCipher();
   // await testTemplateConfig();
   // await testRefreshToken();
-  // await testOrderProcessor();
-  // await testSettlementProcessor();
-  // await testTransactionByOrderProcessor();
-  // await testPriceDetailProcessor();
+  // await testOrderProcessorFullData(); // ok
+  // await testOrderProcessor1Row1Order(); // ok
+  // await testOrderProcessor1Row1Prod(); // ok
+  // await testSettlementProcessor(); //ok
+  // await testTransactionByOrderProcessor(); //ok
+  // await testPriceDetailProcessor(); //ok
   // await testTransactionAggregateProcessor() // processor này cần sửa logic
-  // await testTransactionByStatementProcessor();
-  // await testShopPerformanceProcessor();
-  await testProductPerformanceProcessor();
+  // await testTransactionByStatementProcessor(); //ok
+  // await testShopPerformanceProcessor(); //ok
+  // await testProductPerformanceProcessor(); //ok
   // await testGetAllTiktokProductIds();
 
 

@@ -1920,3 +1920,604 @@ model PasswordResetToken {
   @@index([userId])
   @@map("password_reset_token")
 }
+
+// ===============================================
+// (TTS) TikTok Shop Data
+// ===============================================
+
+// Template: TTS_ORDER_FULL_REPORT - Báo cáo Đơn hàng (Đầy đủ - Có cờ lọc)
+// Đây là template chi tiết nhất, có cờ is_primary_row để lọc
+model TTS_OrderFullReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 0. Định danh & Cờ lọc
+  row_idx  Int?
+  order_id        String?
+  order_status    String?
+  order_type      String?
+  shop_name       String?
+
+  // 1. Thời gian (Thực tế)
+  created_time    DateTime?
+  paid_time       DateTime?
+  rts_time        DateTime?
+  shipped_time    DateTime?
+  delivered_time  DateTime?
+  completed_time  DateTime?
+  cancelled_time  DateTime?
+  updated_time    DateTime?
+
+  // 2. Thời gian (Hạn chót/SLA)
+  rts_sla_time         DateTime?
+  tts_sla_time         DateTime?
+  delivery_sla_time    DateTime?
+  cancel_sla_time      DateTime?
+  auto_cancel_time     DateTime?
+
+  // 3. Tài chính (Tổng quan)
+  currency              String?
+  total_amount          Float?
+  sub_total             Float?
+  order_original_price  Float?
+  payment_method        String?
+  is_cod                Boolean?
+
+  // 4. Tài chính (Phí & Thuế)
+  shipping_fee          Float?
+  original_shipping_fee Float?
+  tax_amount            Float?
+  product_tax           Float?
+  shipping_tax          Float?
+  small_order_fee       Float?
+  retail_delivery_fee   Float?
+  insurance_fee         Float?
+
+  // 5. Tài chính (Chiết khấu)
+  seller_discount               Float?
+  platform_discount             Float?
+  shipping_seller_discount      Float?
+  shipping_platform_discount    Float?
+
+  // 6. Vận chuyển & Hậu cần
+  fulfillment_type    String?
+  delivery_type       String?
+  delivery_option     String?
+  shipping_provider   String?
+  tracking_number     String?
+  warehouse_id        String?
+
+  // 7. Khách hàng & Người nhận
+  buyer_uid         String?
+  buyer_name        String?
+  buyer_message     String? @db.Text()
+  recipient_name    String?
+  recipient_phone   String?
+  full_address      String? @db.Text()
+  postal_code       String?
+  region_state      String?
+  city_town         String?
+  district          String?
+
+  // 8. Chi tiết Sản phẩm (Item)
+  product_name        String? @db.Text()
+  sku_name            String? @db.Text()
+  seller_sku          String?
+  quantity            Int?
+  item_status         String?
+  item_sale_price     Float?
+  item_original_price Float?
+  item_platform_disc  Float?
+  item_seller_disc    Float?
+  product_id          String?
+  sku_id              String?
+  package_id          String?
+  package_status      String?
+  item_cancel_reason  String? @db.Text()
+  sku_image           String? @db.Text()
+
+  @@unique([user_id, order_id, row_idx])
+  @@index([user_id])
+  @@index([order_id])
+  @@map("tts_order_full_report")
+}
+
+// Template: TTS_ORDER_REPORT - Báo cáo Đơn hàng (Tổng hợp 1 dòng/đơn)
+model TTS_OrderReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // Thông tin Đơn hàng
+  order_id      String?
+  status        String?
+  order_type    String?
+  buyer_uid     String?
+  item_summary  String? @db.Text()
+
+  // Thời gian
+  created_time   DateTime?
+  paid_time      DateTime?
+  shipped_time   DateTime?
+  delivered_time DateTime?
+  completed_time DateTime?
+
+  // Tài chính
+  total_amount            Float?
+  product_original_price  Float?
+  shipping_fee            Float?
+  seller_discount         Float?
+  platform_discount       Float?
+  payment_method          String?
+
+  @@unique([user_id, order_id])
+  @@index([user_id])
+  @@index([order_id])
+  @@map("tts_order_report")
+}
+
+// Template: TTS_ORDER_ITEM_REPORT - Báo cáo Đơn hàng (Chi tiết 1 dòng/SP)
+model TTS_OrderItemReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // Thông tin Sản phẩm
+  row_idx       Int?
+  product_name    String? @db.Text()
+  sku_name        String? @db.Text()
+  seller_sku      String?
+  quantity        Int?
+  item_sale_price Float?
+  item_status     String?
+
+  // Thông tin Đơn hàng
+  order_id     String?
+  status       String?
+  created_time DateTime?
+  total_amount Float?
+
+  @@unique([user_id, order_id, row_idx])
+  @@index([user_id])
+  @@index([order_id])
+  @@map("tts_order_item_report")
+}
+
+// Template: TTS_FINANCE_SETTLEMENT - Báo cáo Quyết toán (Settlements)
+model TTS_FinanceSettlement {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // Định danh & Trạng thái
+  settlement_id   String?
+  payment_id      String?
+  status          String?
+  shop_name       String?
+
+  // Thời gian
+  statement_time  DateTime?
+  paid_time       DateTime?
+
+  // Số tiền (Chính)
+  settlement_amount Float?
+  currency          String?
+  revenue_amount    Float?
+
+  // Phí & Điều chỉnh
+  fee_amount            Float?
+  adjustment_amount     Float?
+  shipping_cost_amount  Float?
+  net_sales_amount      Float?
+
+  // Ngân hàng
+  bank_account_masked String?
+  bank_name           String?
+
+  @@unique([user_id, settlement_id])
+  @@index([user_id])
+  @@map("tts_finance_settlement")
+}
+
+// Template: TTS_TRANSACTION_BY_STATEMENT - Báo cáo Giao dịch theo Kỳ Quyết toán
+model TTS_TransactionByStatement {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Định danh
+  statement_id    String?
+  order_id        String?
+  sku_id          String?
+  transaction_id  String?
+  shop_name       String?
+
+  // 2. Thông tin Giao dịch
+  transaction_type  String?
+  transaction_time  DateTime?
+  order_create_time DateTime?
+
+  // 3. Tổng hợp Tài chính
+  currency              String?
+  settlement_amount     Float?
+  revenue_amount        Float?
+  shipping_cost_amount  Float?
+  fee_tax_amount        Float?
+  adjustment_amount     Float?
+
+  // 4. Doanh thu chi tiết (Revenue Breakdown)
+  subtotal_before_disc        Float?
+  refund_subtotal_before_disc Float?
+  seller_discount             Float?
+  seller_discount_refund      Float?
+  cod_service_fee             Float?
+  refund_cod_service_fee      Float?
+
+  // 5. Phí Vận chuyển (Shipping Cost Breakdown)
+  actual_shipping_fee            Float?
+  shipping_fee_discount          Float?
+  customer_paid_shipping         Float?
+  return_shipping_fee            Float?
+  replacement_shipping_fee       Float?
+  exchange_shipping_fee          Float?
+  signature_confirmation_fee     Float?
+  shipping_insurance_fee         Float?
+  return_shipping_label_fee      Float?
+  seller_self_shipping_fee       Float?
+  return_shipping_paid_by_buyer  Float?
+  failed_delivery_subsidy        Float?
+  free_shipping_fee              Float?
+  free_return_subsidy            Float?
+
+  // 6. Các loại Phí (Fee Breakdown)
+  platform_commission           Float?
+  referral_fee                  Float?
+  refund_admin_fee              Float?
+  transaction_fee               Float?
+  credit_card_handling_fee      Float?
+  affiliate_commission          Float?
+  affiliate_com_before_pit      Float?
+  affiliate_partner_com         Float?
+  affiliate_ads_com             Float?
+  sfp_service_fee               Float?
+  live_specials_fee             Float?
+  bonus_cashback_fee            Float?
+  mall_service_fee              Float?
+  voucher_xtra_fee              Float?
+  flash_sales_fee               Float?
+  cofunded_promotion_fee        Float?
+  pre_order_fee                 Float?
+  tsp_commission                Float?
+  dt_handling_fee               Float?
+  epr_pob_fee                   Float?
+  fee_per_item_sold             Float?
+  seller_paylater_fee           Float?
+  cofunded_creator_bonus        Float?
+  dynamic_commission            Float?
+  external_affiliate_fee        Float?
+  vn_fix_infrastructure_fee     Float?
+  affiliate_com_deposit         Float?
+  affiliate_com_release         Float?
+  tap_shop_ads_com              Float?
+  shipping_guarantee_fee        Float?
+  installation_service_fee      Float?
+  campaign_resource_fee         Float?
+
+  // 7. Thuế (Tax Breakdown)
+  vat_amount          Float?
+  import_vat          Float?
+  customs_duty        Float?
+  customs_clearance   Float?
+  sst_amount          Float?
+  gst_amount          Float?
+  iva_amount          Float?
+  isr_amount          Float?
+  anti_dumping_duty   Float?
+  local_vat           Float?
+  pit_amount          Float?
+
+  @@unique([user_id, statement_id, transaction_id, order_id])
+  @@index([user_id])
+  @@index([statement_id])
+  @@index([order_id])
+  @@map("tts_transaction_by_statement")
+}
+
+// Template: TTS_TRANSACTION_BY_ORDER_V202501 - Báo cáo Giao dịch theo Đơn hàng
+model TTS_TransactionByOrder {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Định danh (IDs)
+  order_id      String?
+  sku_id        String?
+  statement_id  String?
+  shop_name     String?
+
+  // 2. Thông tin cơ bản
+  product_name      String? @db.Text()
+  sku_name          String? @db.Text()
+  quantity          Int?
+  order_create_time DateTime?
+  order_update_time DateTime?
+
+  // 3. Tổng hợp Tài chính
+  currency              String?
+  settlement_amount     Float?
+  revenue_amount        Float?
+  shipping_cost_amount  Float?
+  fee_tax_amount        Float?
+
+  // 4. Doanh thu chi tiết (Revenue Breakdown)
+  subtotal_before_disc        Float?
+  seller_discount             Float?
+  refund_subtotal_before_disc Float?
+  refund_seller_discount      Float?
+
+  // 5. Phí Vận chuyển chi tiết (Shipping Breakdown)
+  actual_shipping_fee     Float?
+  shipping_fee_discount   Float?
+  customer_paid_shipping  Float?
+  return_shipping_fee     Float?
+  platform_shipping_disc  Float?
+  seller_shipping_disc    Float?
+
+  // 6. Các loại Phí (Fees)
+  platform_commission   Float?
+  affiliate_commission  Float?
+  transaction_fee       Float?
+  sfp_service_fee       Float?
+  free_shipping_fee     Float?
+  commission_adjustment Float?
+
+  // 7. Thuế (Taxes)
+  vat_amount  Float?
+  wht_amount  Float?
+
+  @@unique([user_id, statement_id, order_id, sku_id])
+  @@index([user_id])
+  @@index([order_id])
+  @@index([statement_id])
+  @@map("tts_transaction_by_order")
+}
+
+// Template: TTS_PRICE_DETAIL_REPORT - Báo cáo Chi tiết Tài chính (Price Detail By Order ID)
+model TTS_PriceDetail {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Định danh Đơn
+  order_id  String?
+  shop_name String?
+
+  // 2. Tổng quan
+  currency          String?
+  total_amount      Float?
+  payment_amount    Float?
+  net_price_amount  Float?
+
+  // 3. Giá sản phẩm
+  sku_list_price  Float?
+  sku_sale_price  Float?
+  sub_total       Float?
+
+  // 4. Khấu trừ/Giảm giá
+  seller_discount_subtotal    Float?
+  platform_discount_subtotal  Float?
+  voucher_deduction_seller    Float?
+  voucher_deduction_platform  Float?
+
+  // 5. Thuế
+  tax_amount          Float?
+  tax_rate            Float?
+  subtotal_tax_amount Float?
+
+  // 6. Vận chuyển
+  original_shipping_fee               Float?
+  shipping_fee                        Float?
+  shipping_seller_discount            Float?
+  shipping_platform_discount          Float?
+  shipping_platform_voucher_discount  Float?
+
+  // 7. Phí khác
+  cod_fee               Float?
+  cod_fee_net_amount    Float?
+  gift_original_price   Float?
+  gift_net_price        Float?
+
+  @@unique([user_id, order_id])
+  @@index([user_id])
+  @@index([order_id])
+  @@map("tts_price_detail")
+}
+
+// Template: TTS_TRANSACTION_AGGREGATE_REPORT - Báo cáo Giao dịch (Tổng hợp theo Đơn - Chạy nhanh)
+model TTS_TransactionAggregate {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Định danh
+  order_id  String?
+  shop_name String?
+
+  // 2. Doanh thu & Quyết toán
+  revenue_settled     Float?
+  settlement_amount   Float?
+
+  // 3. Các loại Phí Sàn (Dự kiến)
+  platform_commission     Float?
+  transaction_fee         Float?
+  affiliate_commission    Float?
+  sfp_service_fee         Float?
+  shipping_fee_deduction  Float?
+  other_fees              Float?
+
+  // 4. Debug Info
+  transaction_types_found String? @db.Text()
+
+  @@unique([user_id, order_id])
+  @@index([user_id])
+  @@index([order_id])
+  @@map("tts_transaction_aggregate")
+}
+
+// Template: TTS_SHOP_PERFORMANCE_V202405 - Báo cáo Hiệu suất Shop
+model TTS_ShopPerformance {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thời gian
+  start_date  DateTime?
+  end_date    DateTime?
+  shop_name   String?
+
+  // 2. Doanh thu (Tiền)
+  gmv_amount      Float?
+  gmv_currency    String?
+  refund_amount   Float?
+  avg_order_value Float?
+
+  // 3. Đơn hàng & Sản phẩm
+  orders                    Int?
+  sku_orders                Int?
+  units_sold                Int?
+  buyers                    Int?
+  cancellations_returns     Int?
+
+  // 4. Lưu lượng (Traffic)
+  product_impressions       Int?
+  product_page_views        Int?
+  avg_product_page_visitors Int?
+
+  @@unique([user_id, shop_name, start_date, end_date])
+  @@index([user_id])
+  @@map("tts_shop_performance")
+}
+
+// Template: TTS_PRODUCT_DETAIL_PERFORMANCE_V202405 - Báo cáo Chi tiết Sản phẩm
+model TTS_ProductPerformance {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Định danh
+  product_name  String? @db.Text()
+  product_id    String?
+  sku_id        String?
+  shop_name     String?
+
+  // 2. Thời gian
+  start_date  DateTime?
+  end_date    DateTime?
+
+  // 3. Chỉ số Tổng (Total)
+  gmv_amount          Float?
+  gmv_currency        String?
+  orders              Int?
+  units_sold          Int?
+  impressions         Int?
+  page_views          Int?
+  click_through_rate  Float?
+  avg_page_visitors   Int?
+
+  // 4. Chỉ số LIVE
+  gmv_live          Float?
+  units_sold_live   Int?
+  impressions_live  Int?
+  page_views_live   Int?
+  ctr_live          Float?
+
+  // 5. Chỉ số VIDEO
+  gmv_video         Float?
+  units_sold_video  Int?
+  impressions_video Int?
+  page_views_video  Int?
+  ctr_video         Float?
+
+  // 6. Chỉ số SHOPPING CENTER
+  gmv_shopping_center         Float?
+  units_sold_shopping_center  Int?
+  impressions_shopping_center Int?
+  page_views_shopping_center  Int?
+  ctr_shopping_center         Float?
+
+  @@unique([user_id, product_id, sku_id, start_date, end_date])
+  @@index([user_id])
+  @@index([product_id])
+  @@map("tts_product_performance")
+}
+
+// Template: TTS_AFFILIATE_ORDER_SEARCH - Báo cáo Đơn hàng Affiliate
+model TTS_AffiliateOrder {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin Đơn hàng
+  order_id      String?
+  order_status  String?
+  order_type    String?
+  create_time   DateTime?
+  delivery_time DateTime?
+  shop_name     String?
+
+  // 2. Thông tin SKU & Sản phẩm
+  sku_id        String?
+  product_id    String?
+  quantity      Int?
+  price_amount  Float?
+  currency      String?
+  content_type  String?
+  content_id    String?
+
+  // 3. Hoa hồng (Tỷ lệ)
+  commission_model  String?
+  tier_setting      String?
+  commission_rate   Float?
+  shop_ads_rate     Float?
+
+  // 4. Hoa hồng (Ước tính)
+  est_commission_base       Float?
+  est_paid_shop_ads_com     Float?
+  est_paid_commission       Float?
+  est_creator_bonus         Float?
+
+  // 5. Hoa hồng (Thực tế)
+  actual_commission_base    Float?
+  actual_paid_shop_ads_com  Float?
+  actual_paid_commission    Float?
+  actual_creator_bonus      Float?
+
+  // 6. Thông tin Creator & Campaign
+  creator_username  String?
+  campaign_id       String?
+  open_collab_id    String?
+  target_collab_id  String?
+
+  // 7. Trạng thái Hủy/Hoàn
+  refunded_quantity Int?
+  returned_quantity Int?
+
+  @@unique([user_id, order_id, sku_id, content_id])
+  @@index([user_id])
+  @@index([order_id])
+  @@index([campaign_id])
+  @@map("tts_affiliate_order")
+}
+

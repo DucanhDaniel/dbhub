@@ -105,7 +105,7 @@ export async function processOrderReport(params, config, accessToken, userId, ta
       "order_id": String(order.id || ""),
       "order_status": order.status,
       "order_type": order.order_type,
-      "is_cod": order.is_cod ? "Yes" : "No",
+      "is_cod": order.is_cod,
       "buyer_uid": String(order.user_id || ""),
       "buyer_name": r.name || order.buyer_email?.split('@')[0] || "",
       "buyer_message": order.buyer_message,
@@ -164,6 +164,8 @@ export async function processOrderReport(params, config, accessToken, userId, ta
     };
     // console.log("config.type = ", config.type);
     // 3. Handle different report types
+    if (order.id === "580169234976442235")
+      console.log(order.line_items);
     if (config.type === "TTS_ORDER_REPORT") {
       // Summary report: 1 row per order
       const itemSummary = (order.line_items || [])
@@ -181,8 +183,8 @@ export async function processOrderReport(params, config, accessToken, userId, ta
         order.line_items.forEach((item, index) => {
           const itemRow = {
             ...commonInfo,
-            // Primary row flag for deduplication
-            "is_primary_row": (index === 0),
+            // row_idx (1-based index for better readability in database)
+            "row_idx": index + 1,
 
             // Item details
             "product_name": item.product_name,

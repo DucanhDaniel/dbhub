@@ -52,7 +52,8 @@ export async function processTransactionByOrder(params, config, accessToken, use
     "affiliate_commission_amount": "affiliate_commission",
     "transaction_fee_amount": "transaction_fee",
     "sfp_service_fee_amount": "sfp_service_fee",
-    "vat_amount": "vat_amount"
+    "vat_amount": "vat_amount",
+    "wht_amount": "wht_amount"
   };
 
   const fmtDate = (ts) => formatTimestamp(ts);

@@ -10,3 +10,7 @@ debug_tiktok_data.json
 logs/
 
 sample_data/
+
+tools/
+
+.vscode/
