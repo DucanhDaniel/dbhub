@@ -3,17 +3,19 @@ import logger from '../utils/logger.js';
 
 import { TaskLogger } from '../utils/task_logger.js';
 import { authService } from '../services/auth/auth.service.js';
+import { userPropertiesService } from '../services/user/properties.js';
 
 import { sendEmail } from '../services/emailer/emailer.service.js'
 
 import { processFacebookJob } from '../services/facebook/index.js';
-import { processTiktokJob } from '../services/tiktok/index.js'; 
+import { processTiktokJob } from '../services/tiktok/index.js';
 import { processPoscakeJob } from '../services/pancake/index.js';
+import { processTiktokShopJob } from '../services/tiktokshop/index.js';
 import { processScheduleTrigger } from './scheduleTrigger.js';
 // import { processGoogleJob } from '../services/google/index.js'; 
 
 const CURRENT_TASK_PROPERTY = "TASK_MANAGER_CURRENT_TASK";
-const TASK_HISTORY_PROPERTY = "TASK_MANAGER_HISTORY";
+// const TASK_HISTORY_PROPERTY = "TASK_MANAGER_HISTORY";
 
 /**
  * Hàm worker chính, xử lý 1 job từ queue
@@ -61,7 +63,9 @@ export const processJobWorker = async (job) => {
     } else if (task.taskType.startsWith("POSCAKE_")) {
       result = await processPoscakeJob(task.params, accessToken, userId, task_logger, taskId);
       console.log("Thoát processor poscake");
-    } 
+    } else if (task.taskType.startsWith("TIKTOKSHOP_")) {
+      result = await processTiktokShopJob(task.params, accessToken, userId, task_logger, taskId);
+    }
     else {
       throw new Error(`Loại task không xác định: ${task.taskType}`);
     }
@@ -77,7 +81,6 @@ export const processJobWorker = async (job) => {
     console.log("Bắt đầu cập nhật trạng thái COMPLETED...");
     status = "COMPLETED";
     task_logger.info(finalMessage);
-    await updateTaskStatus(userId, taskId, "COMPLETED", finalMessage);
     console.log("Hoàn thành cập nhật trạng thái!");
 
   } catch (error) {
@@ -85,17 +88,16 @@ export const processJobWorker = async (job) => {
       status = "CANCELLED";
       task_logger.info('Task đã bị dừng bởi người dùng!');
       await task_logger.close();
-      await updateTaskStatus(userId, taskId, "CANCELLED", `Task đã bị dừng bởi người dùng`);
     }
     else {
       // 3. Xử lý lỗi (FAILED)
       status = "FAILED";
       task_logger.error(`Task thất bại: ${error.message}`);
       await task_logger.close();
-      await updateTaskStatus(userId, taskId, "FAILED", `Lỗi: ${error.message}`);
     }
   }
   finally {
+    await removeCurrentTask(userId, taskId);
     // 2. Kết thúc đo giờ
     const durationMs = Date.now() - startTime;
 
@@ -109,7 +111,6 @@ export const processJobWorker = async (job) => {
           status: status,
           durationMs: durationMs,
           rowsWritten: rowsWritten,
-          // scheduleId, userId, taskType không cần update lại vì không đổi
         }
       });
 
@@ -180,35 +181,23 @@ async function sendTaskStatusEmail(task, userId, taskId, status, rowsWritten, du
 /**
  * Hàm nội bộ để cập nhật settings của user sau khi job xong
  */
-async function updateTaskStatus(userId, taskId, status, message) {
+async function removeCurrentTask(userId, taskId) {
   try {
-    const user = await prisma.user.findUnique({ where: { id: userId }, select: { settings: true }});
-    if (!user) return;
+    // Get current task from settings
+    const currentTask = await userPropertiesService.getUserSetting(userId, CURRENT_TASK_PROPERTY);
 
-    const settings = user.settings || {};
-    
+    const updates = {};
+
     // Cập nhật task đang chạy (nếu nó vẫn là task hiện tại)
-    if (settings[CURRENT_TASK_PROPERTY] && settings[CURRENT_TASK_PROPERTY].taskId === taskId) {
-      settings[CURRENT_TASK_PROPERTY].status = status;
-      settings[CURRENT_TASK_PROPERTY].progress.message = message;
-      // Dọn dẹp task hiện tại
-      delete settings[CURRENT_TASK_PROPERTY]; 
-    }
-    
-    // Cập nhật lịch sử
-    const history = settings[TASK_HISTORY_PROPERTY] || [];
-    const taskIndex = history.findIndex(item => item.taskId === taskId);
-    if (taskIndex !== -1) {
-      history[taskIndex].status = status;
-      history[taskIndex].message = message;
-      settings[TASK_HISTORY_PROPERTY] = history;
+    if (currentTask && currentTask.taskId === taskId) {
+      // Xóa task hiện tại khi hoàn thành
+      updates[CURRENT_TASK_PROPERTY] = null;
     }
 
-    // Lưu lại DB
-    await prisma.user.update({
-      where: { id: userId },
-      data: { settings: settings }
-    });
+    // Lưu lại DB với optimistic locking
+    if (Object.keys(updates).length > 0) {
+      await userPropertiesService.updateUserSettings(userId, updates);
+    }
 
   } catch (dbError) {
     logger.error(`Lỗi nghiêm trọng khi cập nhật status cho task ${taskId}: ${dbError.message}`);

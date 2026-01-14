@@ -162,10 +162,7 @@ export async function processOrderReport(params, config, accessToken, userId, ta
       "city_town": city,
       "district": district
     };
-    // console.log("config.type = ", config.type);
     // 3. Handle different report types
-    if (order.id === "580169234976442235")
-      console.log(order.line_items);
     if (config.type === "TTS_ORDER_REPORT") {
       // Summary report: 1 row per order
       const itemSummary = (order.line_items || [])

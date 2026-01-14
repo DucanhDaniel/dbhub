@@ -8,6 +8,7 @@ import { processTransactionByStatement } from './processors/transaction_by_state
 import { processShopPerformance } from './processors/shop_performance.js';
 import { processProductPerformance } from './processors/product_performance.js';
 import { TTS_TEMPLATE_FIELD_MAPPINGS } from './constants.js';
+import { writeDataToDatabase } from '../../db/dataWriter.js';
 
 /**
  * Main TikTok Shop job processor
@@ -169,9 +170,26 @@ export async function processTiktokShopJob(options, accessToken, userId, task_lo
       throw new Error(processorResult.message || "Processor failed");
     }
 
-    // NOTE: Database write will be handled by dataWriter.js
-    // For now, just return the data
-    task_logger.info(`[TTS] Job completed. ${processorResult.newRows} rows ready for database write.`);
+    // Write data to database
+    if (processorResult.data && processorResult.data.length > 0) {
+      task_logger.info(`[TTS] Received ${processorResult.data.length} rows. Starting database write...`);
+
+      const dbResult = await writeDataToDatabase(
+        templateName,
+        processorResult.data,
+        userId
+      );
+
+      processorResult.newRows = dbResult.count;
+
+      if (!dbResult.success) {
+        throw new Error(dbResult.error || "Unknown error when writing to database");
+      }
+
+      task_logger.info(`[TTS] Successfully wrote ${dbResult.count} rows to database.`);
+    } else {
+      task_logger.info(`[TTS] No data to write to database.`);
+    }
   }
 
   return processorResult;

@@ -253,8 +253,8 @@ export async function processTransactionByStatement(params, config, accessToken,
 
     // Longer delay between batches
     if (i + BATCH_SIZE < statementIds.length) {
-      task_logger.info(`[TTS TRANSACTION STMT] Batch complete. Waiting 5s before next batch...`);
-      await sleep(5000);
+      task_logger.info(`[TTS TRANSACTION STMT] Batch complete. Waiting 2s before next batch...`);
+      await sleep(2000);
     }
   }
 

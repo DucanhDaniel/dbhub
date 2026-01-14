@@ -68,10 +68,7 @@ async function testRefreshToken() {
   console.log('\n========== TEST 1: Refresh Token ==========');
   try {
     const result = await refreshTiktokShopToken(process.env.TIKTOK_SHOP_EXAMPLE_REFRESH_TOKEN);
-    console.log('✅ Token refresh successful:', {
-      access_token: result.access_token.substring(0, 20) + '...',
-      expires_in: result.expires_in
-    });
+    console.log('✅ Token refresh successful:', result);
   } catch (error) {
     console.error('❌ Token refresh failed:', error.message);
   }
@@ -135,7 +132,7 @@ async function testOrderProcessorFullData() {
       ACCESS_TOKEN, 
       'test_user_id',
       mockLogger,
-      false
+      true
     );
     
     console.log('✅ Processor Result:', {
@@ -146,13 +143,13 @@ async function testOrderProcessorFullData() {
     });
 
     // Save to sample_data
-    await writeSampleData(
-      'Báo_cáo_Đơn_hàng_(Đầy đủ_-_Có_cờ_lọc).json',  // filename (optional khi mode DB, để log)
-      result.data,                    // data array
-      'DB',                         // mode
-      'Báo cáo Đơn hàng (Đầy đủ - Có cờ lọc)',           // template name
-      'user123'                     // user ID
-    );
+    // await writeSampleData(
+    //   'Báo_cáo_Đơn_hàng_(Đầy đủ_-_Có_cờ_lọc).json',  // filename (optional khi mode DB, để log)
+    //   result.data,                    // data array
+    //   'DB',                         // mode
+    //   'Báo cáo Đơn hàng (Đầy đủ - Có cờ lọc)',           // template name
+    //   'user123'                     // user ID
+    // );
 
     console.log('✅ Processor structure validated');
 
@@ -192,7 +189,7 @@ async function testOrderProcessor1Row1Order() {
       ACCESS_TOKEN, 
       'test_user_id',
       mockLogger,
-      false
+      true
     );
     
     console.log('✅ Processor Result:', {
@@ -203,13 +200,13 @@ async function testOrderProcessor1Row1Order() {
     });
 
     // Save to sample_data
-    await writeSampleData(
-      'Báo cáo Đơn hàng (Tổng hợp 1 dòngđơn).json',  // filename (optional khi mode DB, để log)
-      result.data,                    // data array
-      'DB',                         // mode
-      'Báo cáo Đơn hàng (Tổng hợp 1 dòng/đơn)',           // template name
-      'user123'                     // user ID
-    );
+    // await writeSampleData(
+    //   'Báo cáo Đơn hàng (Tổng hợp 1 dòngđơn).json',  // filename (optional khi mode DB, để log)
+    //   result.data,                    // data array
+    //   'DB',                         // mode
+    //   'Báo cáo Đơn hàng (Tổng hợp 1 dòng/đơn)',           // template name
+    //   'user123'                     // user ID
+    // );
 
     console.log('✅ Processor structure validated');
 
@@ -247,7 +244,7 @@ async function testOrderProcessor1Row1Prod() {
       ACCESS_TOKEN, 
       'test_user_id',
       mockLogger,
-      false
+      true
     );
     
     console.log('✅ Processor Result:', {
@@ -258,13 +255,13 @@ async function testOrderProcessor1Row1Prod() {
     });
 
     // Save to sample_data
-    await writeSampleData(
-      'Báo cáo Đơn hàng (Chi tiết 1 dòngSP).json',  // filename (optional khi mode DB, để log)
-      result.data,                    // data array
-      'DB',                         // mode
-      'Báo cáo Đơn hàng (Chi tiết 1 dòng/SP)',           // template name
-      'user123'                     // user ID
-    );
+    // await writeSampleData(
+    //   'Báo cáo Đơn hàng (Chi tiết 1 dòngSP).json',  // filename (optional khi mode DB, để log)
+    //   result.data,                    // data array
+    //   'DB',                         // mode
+    //   'Báo cáo Đơn hàng (Chi tiết 1 dòng/SP)',           // template name
+    //   'user123'                     // user ID
+    // );
 
     console.log('✅ Processor structure validated');
 
@@ -313,7 +310,7 @@ async function testSettlementProcessor() {
       ACCESS_TOKEN, 
       'test_user_id',
       mockLogger,
-      false 
+      true 
     );
 
     console.log('✅ Settlement Processor Result:', {
@@ -330,9 +327,9 @@ async function testSettlementProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('Báo cáo Quyết toán (Settlements).json', result.data, "DB",
-      "Báo cáo Quyết toán (Settlements)", "test-user"
-    );
+    // writeSampleData('Báo cáo Quyết toán (Settlements).json', result.data, "DB",
+    //   "Báo cáo Quyết toán (Settlements)", "test-user"
+    // );
 
   } catch (error) {
     console.error('❌ Settlement processor test failed:', error.message);
@@ -373,7 +370,7 @@ async function testTransactionByOrderProcessor() {
       ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      false 
+      true 
     );
 
     console.log('✅ Transaction by Order Processor Result:', {
@@ -390,9 +387,9 @@ async function testTransactionByOrderProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('Báo cáo Giao dịch theo Đơn hàng (Transaction by Order).json', result.data, 
-      "DB", "Báo cáo Giao dịch theo Đơn hàng (Transaction by Order)", "user-id"
-    );
+    // writeSampleData('Báo cáo Giao dịch theo Đơn hàng (Transaction by Order).json', result.data, 
+    //   "DB", "Báo cáo Giao dịch theo Đơn hàng (Transaction by Order)", "user-id"
+    // );
 
   } catch (error) {
     console.error('❌ Transaction by Order processor test failed:', error.message);
@@ -432,7 +429,7 @@ async function testPriceDetailProcessor() {
       ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      false 
+      true 
     );
 
     console.log('✅ Price Detail Processor Result:', {
@@ -449,9 +446,9 @@ async function testPriceDetailProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('Báo cáo Chi tiết Tài chính (Price Detail By Order ID).json', result.data, 
-      "DB", "Báo cáo Chi tiết Tài chính (Price Detail By Order ID)", "test-user"
-    );
+    // writeSampleData('Báo cáo Chi tiết Tài chính (Price Detail By Order ID).json', result.data, 
+    //   "DB", "Báo cáo Chi tiết Tài chính (Price Detail By Order ID)", "test-user"
+    // );
 
   } catch (error) {
     console.error('❌ Price Detail processor test failed:', error.message);
@@ -498,7 +495,7 @@ async function testTransactionAggregateProcessor() {
       ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      false 
+      true 
     );
 
     console.log('✅ Transaction Aggregate Processor Result:', {
@@ -515,19 +512,19 @@ async function testTransactionAggregateProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('transaction_aggregate_sample.json', {
-      timestamp: new Date().toISOString(),
-      templateName: testParams.templateName,
-      dateRange: {
-        startDate: testParams.startDate,
-        endDate: testParams.endDate
-      },
-      status: result.status,
-      rowCount: result.newRows,
-      message: result.message,
-      sampleRows: result.data.slice(0, 5), 
-      allData: result.data
-    });
+    // writeSampleData('transaction_aggregate_sample.json', {
+    //   timestamp: new Date().toISOString(),
+    //   templateName: testParams.templateName,
+    //   dateRange: {
+    //     startDate: testParams.startDate,
+    //     endDate: testParams.endDate
+    //   },
+    //   status: result.status,
+    //   rowCount: result.newRows,
+    //   message: result.message,
+    //   sampleRows: result.data.slice(0, 5), 
+    //   allData: result.data
+    // });
 
   } catch (error) {
     console.error('❌ Transaction Aggregate processor test failed:', error.message);
@@ -572,7 +569,7 @@ async function testTransactionByStatementProcessor() {
       ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      false 
+      true 
     );
 
     console.log('✅ Transaction by Statement Processor Result:', {
@@ -589,9 +586,9 @@ async function testTransactionByStatementProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('Báo cáo Giao dịch theo Kỳ Quyết toán (Transaction by Statement).json', result.data,
-      "DB", "Báo cáo Giao dịch theo Kỳ Quyết toán (Transaction by Statement)", "test-user"
-    );
+    // writeSampleData('Báo cáo Giao dịch theo Kỳ Quyết toán (Transaction by Statement).json', result.data,
+    //   "DB", "Báo cáo Giao dịch theo Kỳ Quyết toán (Transaction by Statement)", "test-user"
+    // );
 
   } catch (error) {
     console.error('❌ Transaction by Statement processor test failed:', error.message);
@@ -630,7 +627,7 @@ async function testShopPerformanceProcessor() {
       ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      false 
+      true 
     );
 
     console.log('✅ Shop Performance Processor Result:', {
@@ -647,9 +644,9 @@ async function testShopPerformanceProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('Báo cáo Hiệu suất Shop (Shop Performance).json', result.data, "DB", 
-      "Báo cáo Hiệu suất Shop (Shop Performance)", "test-user"
-    );
+    // writeSampleData('Báo cáo Hiệu suất Shop (Shop Performance).json', result.data, "DB", 
+    //   "Báo cáo Hiệu suất Shop (Shop Performance)", "test-user"
+    // );
 
   } catch (error) {
     console.error('❌ Shop Performance processor test failed:', error.message);
@@ -689,7 +686,7 @@ async function testProductPerformanceProcessor() {
       ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      false // Don't write to database
+      true 
     );
 
     console.log('✅ Product Performance Processor Result:', {
@@ -706,9 +703,9 @@ async function testProductPerformanceProcessor() {
     }
 
     // Save to sample_data
-    writeSampleData('Báo cáo Chi tiết Sản phẩm (Product Performance Detail).json', result.data,
-      "DB", "Báo cáo Chi tiết Sản phẩm (Product Performance Detail)", "test-user"
-    );
+    // writeSampleData('Báo cáo Chi tiết Sản phẩm (Product Performance Detail).json', result.data,
+    //   "DB", "Báo cáo Chi tiết Sản phẩm (Product Performance Detail)", "test-user"
+    // );
 
   } catch (error) {
     console.error('❌ Product Performance processor test failed:', error.message);
@@ -782,7 +779,7 @@ async function testGetAllTiktokProductIds() {
   // await testEnvironmentVariables();
   // await test_getShopCipher();
   // await testTemplateConfig();
-  // await testRefreshToken();
+  await testRefreshToken();
   // await testOrderProcessorFullData(); // ok
   // await testOrderProcessor1Row1Order(); // ok
   // await testOrderProcessor1Row1Prod(); // ok

@@ -220,9 +220,9 @@ export async function processTransactionByOrder(params, config, accessToken, use
       await sleep(200);
     }
 
-    // Random delay between batches (3-7 seconds)
+    // Random delay between batches (1-2 seconds)
     if (i + BATCH_SIZE < orderIds.length) {
-      const randomDelay = 3000 + Math.floor(Math.random() * 4000);
+      const randomDelay = 1000 + Math.floor(Math.random() * 1000);
       task_logger.info(`[TTS TRANSACTION] Batch complete. Waiting ${randomDelay}ms before next batch...`);
       await sleep(randomDelay);
     }

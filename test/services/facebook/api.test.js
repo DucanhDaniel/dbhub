@@ -364,12 +364,11 @@ describe('Facebook Module E2E Test Suite', () => {
 
     if (status === 'FAILED') {
         console.error(`❌ Task Failed: ${testCase.name}`);
-        // (Tùy chọn) Gọi API lấy log chi tiết để debug
     }
 
     expect(status).toBe('COMPLETED');
     logger.info(`✅ Test Passed: ${testCase.name}`);
 
-  }, 120000); // Timeout 2 phút cho mỗi test case (vì gọi API FB thật)
+  }, 120000); 
 
 });

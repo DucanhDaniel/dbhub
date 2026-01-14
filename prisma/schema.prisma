@@ -1671,18 +1671,19 @@ model GMV_CreativeDetailReport {
 
 model User {
   id        String  @id @default(cuid())
-  username  String  @unique 
-  email     String? @unique 
-  password  String  
-  
-  settings  Json?   @default("{}") 
+  username  String  @unique
+  email     String? @unique
+  password  String
+
+  settings  Json?   @default("{}")
+  version   Int     @default(0) // Optimistic locking for settings updates
 
   passwordResetToken PasswordResetToken[]
 
-  refreshTokens RefreshToken[] 
+  refreshTokens RefreshToken[]
 
   taskSchedules TaskSchedule[] // một user có thể có nhiều taskSchedules
-  
+
   @@index([id])
   @@map("user")
 }
