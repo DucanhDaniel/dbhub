@@ -20,8 +20,8 @@ const TYPE_CONFIG = {
     "billingHubLink", "downloadInvoiceLink", "platform", "user_id", "order_id", "system_id", "shop_id",
 
     // TikTok Shop TEXT fields
-    "shop_name", "order_status", "order_type", "buyer_uid", "buyer_name",
-    "cancel_reason", "payment_method", "fulfillment_type", "delivery_type", "delivery_option",
+    "shop_name", "order_status", "order_type", "buyer_uid", "buyer_name","item_cancel_reason", "cancel reason",
+    "payment_method", "fulfillment_type", "delivery_type", "delivery_option",
     "shipping_provider", "tracking_number", "warehouse_id", "recipient_name", "recipient_phone",
     "recipient_district", "recipient_city", "recipient_zipcode", "product_names", "sku_names",
     "quantities", "package_id", "settlement_id", "payment_id", "bank_account_masked", "bank_name",

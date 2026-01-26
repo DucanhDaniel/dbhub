@@ -27,6 +27,7 @@ import { writeDataToDatabase } from '../../db/dataWriter.js';
  * @returns {Object} { status, data, newRows, message }
  */
 export async function processTiktokShopJob(options, accessToken, userId, task_logger, writeData = true) {
+  console.log(options);
   const { templateName } = options;
 
   // 1. Get template configuration
