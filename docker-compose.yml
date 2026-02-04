@@ -56,7 +56,6 @@ services:
     ports:
       - "5433:5432"
     environment:
-      # [NEW] Lấy giá trị từ file .env
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}

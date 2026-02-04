@@ -3,6 +3,8 @@ import logger from '../../utils/logger.js';
 import { randomUUID } from 'crypto';
 import { taskSignal } from '../../utils/taskSignal.js';
 import { taskQueue } from '../../core/jobQueue.js';
+import { userPropertiesService } from '../user/properties.js';
+import { refreshTiktokShopToken } from '../tiktokshop/api.js';
 
 const CURRENT_TASK_PROPERTY = "TASK_MANAGER_CURRENT_TASK";
 
@@ -17,12 +19,11 @@ async function getTaskHistory(userId) {
       orderBy: { 
         createdAt: 'desc' // Lấy mới nhất trước
       },
-      take: 20 // Giới hạn 20 task gần nhất để tối ưu hiệu năng
+      take: 20 // Giới hạn 20 task gần nhất 
     });
 
     // 2. Map dữ liệu DB sang format JSON cũ để Frontend hiểu
     const history = metrics.map(metric => {
-      // Tái tạo lại trường "message" dựa trên status và rowsWritten
       let message = "";
       
       if (metric.status === 'COMPLETED') {
@@ -34,7 +35,7 @@ async function getTaskHistory(userId) {
       } else if (metric.status === 'CANCELLED') {
         message = "Task đã bị dừng bởi người dùng";
       } else if (metric.status === 'FAILED') {
-        message = "Thất bại"; // Hoặc lấy chi tiết nếu bạn có cột lưu error message riêng
+        message = "Thất bại"; 
       } else {
         message = metric.status;
       }
@@ -130,26 +131,8 @@ async function initiateTask(userId, taskData) {
     }
   });
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { settings: true }
-  });
-  const currentSettings = user?.settings || {};
-
-  
-  // Tạo một object settings mới để cập nhật
-  const nextSettings = { ...currentSettings };
-
-
-  // 3. Thêm các giá trị mới vào nextSettings
-  nextSettings[CURRENT_TASK_PROPERTY] = newTask;
-  
-
-  // 4. Lưu lại vào DB
-  await prisma.user.update({
-    where: { id: userId },
-    data: { settings: nextSettings }
-  });
+  // 3. Save task to user settings with optimistic locking
+  await userPropertiesService.setUserSetting(userId, CURRENT_TASK_PROPERTY, newTask);
 
   logger.info(`Đã khởi tạo task ${taskId} cho user ${userId}`);
   return newTask;
@@ -170,14 +153,40 @@ async function executeTaskSchedule(userId, task) {
      throw new Error(`Task ${taskId} đã ở trạng thái ${task.status}, không thể thực thi.`);
   }
 
-  let accessToken;
+  let accessToken, refreshToken;
   if (task.taskType.startsWith("FACEBOOK")) {
     accessToken = currentSettings["FACEBOOK_ACCESS_TOKEN"]; 
-  } else if (task.taskType.startsWith("TIKTOK")) {
+  } 
+  else if (task.taskType.startsWith("TIKTOKSHOP")) {
+    refreshToken = currentSettings["TIKTOKSHOP_REFRESH_TOKEN"];
+
+    if (!refreshToken) {
+      throw new Error("Không tìm thấy Refresh Token cho TikTokShop");
+    }
+
+    // Refresh token ngay khi lấy thông tin
+    try {
+      const newTokenData = await refreshTiktokShopToken(refreshToken);
+      accessToken = newTokenData.access_token;
+
+      // Lưu token mới vào user properties
+      await userPropertiesService.updateUserSettings(userId, {
+        TIKTOKSHOP_ACCESS_TOKEN: newTokenData.access_token,
+        TIKTOKSHOP_REFRESH_TOKEN: newTokenData.refresh_token
+      });
+
+      logger.info(`Đã refresh TikTokShop token cho user ${userId}`);
+    } catch (refreshError) {
+      logger.error(`Lỗi refresh TikTokShop token: ${refreshError.message}`);
+      throw new Error(`Không thể refresh TikTokShop token: ${refreshError.message}`);
+    }
+
+  } 
+  else if (task.taskType.startsWith("TIKTOK")) {
     accessToken = currentSettings["TIKTOK_ACCESS_TOKEN"]; 
   } else if (task.taskType.startsWith("POSCAKE")) {
     accessToken = currentSettings["POSCAKE_ACCESS_TOKEN"];
-  }
+  } 
   
   if (!accessToken) {
     throw new Error(`Không tìm thấy Access Token cho ${task.taskType}`);
@@ -230,9 +239,33 @@ async function executeTask(userId) {
      throw new Error(`Task ${taskId} đã ở trạng thái ${task.status}, không thể thực thi.`);
   }
 
-let accessToken;
+  let accessToken, refreshToken;
   if (task.taskType.startsWith("FACEBOOK")) {
     accessToken = currentSettings["FACEBOOK_ACCESS_TOKEN"]; 
+  } else if (task.taskType.startsWith("TIKTOKSHOP")) {
+    refreshToken = currentSettings["TIKTOKSHOP_REFRESH_TOKEN"];
+
+    if (!refreshToken) {
+      throw new Error("Không tìm thấy Refresh Token cho TikTokShop");
+    }
+
+    // Refresh token ngay khi lấy thông tin
+    try {
+      const newTokenData = await refreshTiktokShopToken(refreshToken);
+      accessToken = newTokenData.access_token;
+
+      // Lưu token mới vào user properties
+      await userPropertiesService.updateUserSettings(userId, {
+        TIKTOKSHOP_ACCESS_TOKEN: newTokenData.access_token,
+        TIKTOKSHOP_REFRESH_TOKEN: newTokenData.refresh_token
+      });
+
+      logger.info(`Đã refresh TikTokShop token cho user ${userId}`);
+    } catch (refreshError) {
+      logger.error(`Lỗi refresh TikTokShop token: ${refreshError.message}`);
+      throw new Error(`Không thể refresh TikTokShop token: ${refreshError.message}`);
+    }
+
   } else if (task.taskType.startsWith("TIKTOK")) {
     accessToken = currentSettings["TIKTOK_ACCESS_TOKEN"]; 
   } else if (task.taskType.startsWith("POSCAKE")) {
@@ -243,16 +276,11 @@ let accessToken;
     throw new Error(`Không tìm thấy Access Token cho ${task.taskType}`);
   }
 
-  // 5. Cập nhật trạng thái task (vẫn giống như cũ)
+  // 5. Update task status with optimistic locking
   task.status = "RUNNING";
   task.progress.message = "Đã gửi đến hàng đợi xử lý...";
-  
-  const updatedSettings = { ...currentSettings, [CURRENT_TASK_PROPERTY]: task };
-  
-  await prisma.user.update({
-    where: { id: userId },
-    data: { settings: updatedSettings }
-  });
+
+  await userPropertiesService.setUserSetting(userId, CURRENT_TASK_PROPERTY, task);
 
   // 6. [QUAN TRỌNG] Thêm task vào hàng đợi (BullMQ)
   // 'process-job' là tên của job, worker sẽ lắng nghe tên này

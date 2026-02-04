@@ -38,6 +38,11 @@ jobs:
           echo "TIKTOK_ACCESS_TOKEN=${{ secrets.TIKTOK_ACCESS_TOKEN }}" >> .env
           echo "POSCAKE_API_KEY=${{ secrets.POSCAKE_API_KEY }}" >> .env
           echo "FACEBOOK_ACCESS_TOKEN=${{ secrets.FACEBOOK_ACCESS_TOKEN }}" >> .env
+          echo "TIKTOK_SHOP_APP_KEY=${{ secrets.TIKTOK_SHOP_APP_KEY }}" >> .env
+          echo "TIKTOK_SHOP_SECRET=${{ secrets.TIKTOK_SHOP_SECRET }}" >> .env
+          echo "TIKTOK_SHOP_EXAMPLE_ACCESS_TOKEN=${{ secrets.TIKTOK_SHOP_EXAMPLE_ACCESS_TOKEN }}" >> .env
+          echo "TIKTOK_SHOP_EXAMPLE_REFRESH_TOKEN=${{ secrets.TIKTOK_SHOP_EXAMPLE_REFRESH_TOKEN }}" >> .env
+          
 
           echo "BATCH_SERVER_URL=http://facebook_batch_request_server:8010" >> .env
 
@@ -50,7 +55,7 @@ jobs:
 
       # 4. Đợi một chút cho DB sẵn sàng (Optional nhưng nên có)
       - name: Wait for DB to be ready
-        run: sleep 10
+        run: sleep 20
 
       # 5. Chạy Test (Bên trong container Node.js)
       # Dùng flag -T để tắt chế độ interactive (TTY) giúp không bị lỗi trên CI

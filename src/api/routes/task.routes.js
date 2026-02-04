@@ -1,8 +1,6 @@
 import { Router } from 'express';
 import { validate } from '../middleware/validate.js';
-import { logSchema, dataSchema, initiateTaskSchema, getTaskParamsSchema } from '../validators/taskSchemas.js';
-import { handleLogProgress } from '../controllers/log_controller.js'; 
-import { handleSubmitData } from '../controllers/gmv_data_controller.js';
+import { initiateTaskSchema, getTaskParamsSchema } from '../validators/taskSchemas.js';
 
 import { 
   handleGetTaskHistory, 

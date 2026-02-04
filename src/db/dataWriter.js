@@ -17,7 +17,20 @@ const TYPE_CONFIG = {
     "bm_verification_status", "bm_profile_picture_uri", "account_type",
     "account_status_text", "currency", "timezone_name", "current_payment_method",
     "eventType", "dateTimeInTimezone", "transactionId", "action", "type",
-    "billingHubLink", "downloadInvoiceLink", "platform", "user_id", "order_id", "system_id", "shop_id"
+    "billingHubLink", "downloadInvoiceLink", "platform", "user_id", "order_id", "system_id", "shop_id",
+
+    // TikTok Shop TEXT fields
+    "shop_name", "order_status", "order_type", "buyer_uid", "buyer_name","item_cancel_reason", "cancel reason",
+    "payment_method", "fulfillment_type", "delivery_type", "delivery_option",
+    "shipping_provider", "tracking_number", "warehouse_id", "recipient_name", "recipient_phone",
+    "recipient_district", "recipient_city", "recipient_zipcode", "product_names", "sku_names",
+    "quantities", "package_id", "settlement_id", "payment_id", "bank_account_masked", "bank_name",
+    "product_name", "sku_id", "sku_name", "statement_id", "transaction_id", "transaction_type",
+    "product_id", "sku_ids", "gmv_currency", "item_summary", "seller_sku", "item_status",
+    "status", "package_status", "full_address", "postal_code", "region_state", "city_town",
+    "district", "transaction_types_found", "content_type", "content_id", "commission_model",
+    "tier_setting", "creator_username", "campaign_id", "open_collab_id", "target_collab_id"
+
   ]),
   FLOAT: new Set([
     "purchaseROAS", "frequency", "ctr", "spend", "cpc", "cpm", "average_video_play", "total_amount", "total_after_sub_discount",
@@ -31,7 +44,47 @@ const TYPE_CONFIG = {
     "budget_remaining", "lifetime_budget", "roi", "tax_and_fee", "ad_video_view_rate_p25", "ad_video_view_rate_p50", "ad_video_view_rate_p75",
     "post_video_avg_time_watched", "post_video_view_time", "page_video_view_time", "product_click_rate",
     "engagement_rate", "conversion_rate", "onsite_shopping_roas", "cost_per_onsite_shopping",
-    "taxAndFeePercent", "costPerNewMessaging", "costLeads", "purchaseValue", "costPurchases", "amount_spent", "balance", "ad_conversion_rate"
+    "taxAndFeePercent", "costPerNewMessaging", "costLeads", "purchaseValue", "costPurchases", "amount_spent", "balance", "ad_conversion_rate",
+
+    // TikTok Shop FLOAT fields
+    "sub_total", "order_original_price", "shipping_fee", "original_shipping_fee",
+    "insurance_fee", "seller_discount", "platform_discount", "shipping_seller_discount",
+    "shipping_platform_discount", "settlement_amount", "revenue_amount", "fee_amount", "adjustment_amount",
+    "net_sales_amount", "shipping_cost_amount", "fee_tax_amount", "affiliate_commission", "platform_commission",
+    "sfp_service_fee", "transaction_fee", "vat_amount", "refund_subtotal_before_discount",
+    "actual_shipping_fee", "customer_paid_shipping", "return_shipping_fee", "shipping_fee_discount",
+    "platform_shipping_discount", "seller_shipping_discount", "payment_amount", "net_price_amount",
+    "sku_list_price", "sku_sale_price", "subtotal_deduction_seller", "subtotal_deduction_platform",
+    "voucher_deduction_seller", "voucher_deduction_platform", "subtotal_tax_amount",
+    "shipping_platform_voucher_discount", "affiliate_ads_commission", "affiliate_commission_before_pit",
+    "affiliate_commission_deposit", "affiliate_commission_release", "affiliate_partner_commission",
+    "bonus_cashback_fee", "cofunded_creator_bonus", "cofunded_promotion_fee", "credit_card_handling_fee",
+    "dt_handling_fee", "dynamic_commission", "epr_pob_fee", "external_affiliate_fee", "fee_per_item_sold",
+    "flash_sales_fee", "installation_service_fee", "live_specials_fee", "mall_service_fee",
+    "pre_order_fee", "referral_fee", "refund_admin_fee", "seller_paylater_fee", "shipping_guarantee_fee",
+    "tap_shop_ads_commission", "tsp_commission", "vn_fix_infrastructure_fee", "voucher_xtra_fee",
+    "anti_dumping_duty", "customs_clearance", "customs_duty", "excise_tax", "income_tax", "mfn_levy",
+    "special_countervailing_duty", "vat", "vcs_charge", "wht", "refund_admin_fee_return",
+    "reverse_seller_paylater_fee", "reverse_shipping_fee", "cod_settlement", "customer_payment",
+    "reverse_customer_payment", "customer_paid_shipping_fee", "reverse_actual_shipping_fee",
+    "reverse_customer_paid_shipping_fee", "gmv_amount", "refund_amount", "avg_order_value",
+    "click_through_rate", "gmv_live", "ctr_live", "gmv_video", "ctr_video", "gmv_shopping_center",
+    "ctr_shopping_center", "product_tax", "shipping_tax", "small_order_fee", "retail_delivery_fee",
+    "total_amount", "item_sale_price", "item_original_price", "item_platform_disc", "item_seller_disc",
+    "product_original_price", "subtotal_before_disc", "refund_subtotal_before_disc", "seller_discount_refund",
+    "cod_service_fee", "refund_cod_service_fee", "replacement_shipping_fee", "exchange_shipping_fee",
+    "signature_confirmation_fee", "shipping_insurance_fee", "return_shipping_label_fee", "seller_self_shipping_fee",
+    "return_shipping_paid_by_buyer", "failed_delivery_subsidy", "free_shipping_fee", "free_return_subsidy",
+    "affiliate_com_before_pit", "affiliate_partner_com", "affiliate_ads_com", "affiliate_com_deposit",
+    "affiliate_com_release", "tap_shop_ads_com", "campaign_resource_fee", "import_vat", "sst_amount",
+    "gst_amount", "iva_amount", "isr_amount", "local_vat", "pit_amount", "refund_seller_discount",
+    "platform_shipping_disc", "seller_shipping_disc", "commission_adjustment", "wht_amount",
+    "seller_discount_subtotal", "platform_discount_subtotal", "tax_rate", "cod_fee", "cod_fee_net_amount",
+    "gift_original_price", "gift_net_price", "revenue_settled", "shipping_fee_deduction", "other_fees",
+    "price_amount", "commission_rate", "shop_ads_rate", "est_commission_base", "est_paid_shop_ads_com",
+    "est_paid_commission", "est_creator_bonus", "actual_commission_base", "actual_paid_shop_ads_com",
+    "actual_paid_commission", "actual_creator_bonus"
+
   ]),
   DECIMAL: new Set(["value", "totalValue", "tax"]),
   INTEGER: new Set([
@@ -51,11 +104,27 @@ const TYPE_CONFIG = {
     "followers_total", "follows_new", "unfollows", "net_follows", "impressions_total", "order_total_quantity",
     "reach_total", "impressions_paid", "reach_paid", "page_views", "post_reach", 
     "engagements", "cta_clicks", "video_views", "post_video_views_unique", "profile_visits", "likes", "comments", "shares", "follows", "live_views",
-    "newMessagingConnections", "leads", "websitePurchases", "onFacebookPurchases", "purchases", "purchase", "onsite_shopping", "status_code", "is_received_at_shop", "order_item_count"
+    "newMessagingConnections", "leads", "websitePurchases", "onFacebookPurchases", "purchases", "purchase", "onsite_shopping", "status_code", "is_received_at_shop", "order_item_count", "row_idx",
+
+    // TikTok Shop INTEGER fields
+    "total_items", "quantity", "sku_orders", "units_sold", "buyers",
+    "cancellations_and_returns", "product_page_views", "avg_product_page_visitors",
+    "avg_page_visitors", "units_sold_live", "impressions_live",
+    "page_views_live", "units_sold_video", "impressions_video", "page_views_video",
+    "units_sold_shopping_center", "impressions_shopping_center", "page_views_shopping_center",
+    "cancellations_returns", "refunded_quantity", "returned_quantity"
+
   ]),
   DATE: new Set([
     "start_time", "stop_time", "created_time", "updated_time", "date_start", "schedule_start_time", "schedule_end_time", "seller_assigned_at", 
-    "date_stop", "bm_created_time", "fetchTimestamp", "date", "stat_time_day", "start_date", "end_date", "created_at", "updated_at", "care_assigned_at", "sent_to_carrier_at"
+    "date_stop", "bm_created_time", "fetchTimestamp", "date", "stat_time_day", "start_date", "end_date", "created_at", "updated_at", "care_assigned_at", "sent_to_carrier_at",
+
+    // TikTok Shop DATE fields
+    "paid_time", "rts_time", "shipped_time", "delivered_time", "completed_time",
+    "cancelled_time", "updated_time", "rts_sla_time", "tts_sla_time", "delivery_sla_time",
+    "cancel_sla_time", "auto_cancel_time", "statement_time", "order_create_time", "order_update_time",
+    "transaction_time", "create_time", "delivery_time"
+
   ]),
   JSON: new Set([
     "post_activity_by_action_type", "page_fans_country", "page_fans_city",
@@ -63,8 +132,9 @@ const TYPE_CONFIG = {
     "post_video_likes_by_reaction_type", "post_reactions_by_type_total"
   ]),
   BOOLEAN: new Set([
-    "is_primary_row", "is_locked", "is_received_at_shop", "is_customer_paying_shipping", "is_free_shipping", 
-    "is_bonus_item", "is_wholesale_item", "is_livestream", "is_live_shopping", "is_social_commerce", "is_exchange_order"
+    "is_primary_row", "is_locked", "is_received_at_shop", "is_customer_paying_shipping", "is_free_shipping",
+    "is_bonus_item", "is_wholesale_item", "is_livestream", "is_live_shopping", "is_social_commerce", "is_exchange_order",
+    "is_cod"
   ])
 };
 
@@ -298,7 +368,89 @@ const TEMPLATE_MAP = {
     conflictTarget: ["order_id", "item_id"],
     insightDateKey: [],
     filter_spend: false
+  },
+
+  // ===============================================
+  // (TTS) TikTok Shop Templates
+  // ===============================================
+
+  "Báo cáo Đơn hàng (Đầy đủ - Có cờ lọc)": {
+    tableName: "tts_order_full_report",
+    conflictTarget: ["order_id", "row_idx"],
+    insightDateKey: [],
+    filter_spend: false
+  },
+
+  "Báo cáo Đơn hàng (Tổng hợp 1 dòng/đơn)": {
+    tableName: "tts_order_report",
+    conflictTarget: ["order_id"],
+    insightDateKey: [],
+    filter_spend: false
+  },
+
+  "Báo cáo Đơn hàng (Chi tiết 1 dòng/SP)": {
+    tableName: "tts_order_item_report",
+    conflictTarget: ["order_id", "row_idx"],
+    insightDateKey: [],
+    filter_spend: false
+  },
+
+  "Báo cáo Quyết toán (Settlements)": {
+    tableName: "tts_finance_settlement",
+    conflictTarget: ["settlement_id"],
+    insightDateKey: [],
+    filter_spend: false
+  },
+
+  "Báo cáo Giao dịch theo Kỳ Quyết toán (Transaction by Statement)": {
+    tableName: "tts_transaction_by_statement",
+    conflictTarget: ["statement_id", "transaction_id", "order_id"],
+    insightDateKey: [],
+    filter_spend: false
+  },
+
+  "Báo cáo Giao dịch theo Đơn hàng (Transaction by Order)": {
+    tableName: "tts_transaction_by_order",
+    conflictTarget: ["order_id", "sku_id", "statement_id"],
+    insightDateKey: [],
+    filter_spend: false
+  },
+
+  "Báo cáo Chi tiết Tài chính (Price Detail By Order ID)": {
+    tableName: "tts_price_detail",
+    conflictTarget: ["order_id"],
+    insightDateKey: [],
+    filter_spend: false
+  },
+
+  "Báo cáo Giao dịch (Tổng hợp theo Đơn - Chạy nhanh)": {
+    tableName: "tts_transaction_aggregate",
+    conflictTarget: ["order_id"],
+    insightDateKey: [],
+    filter_spend: false
+  },
+
+  "Báo cáo Hiệu suất Shop (Shop Performance)": {
+    tableName: "tts_shop_performance",
+    conflictTarget: ["shop_name", "start_date", "end_date"],
+    insightDateKey: ["start_date", "end_date"],
+    filter_spend: false
+  },
+
+  "Báo cáo Chi tiết Sản phẩm (Product Performance Detail)": {
+    tableName: "tts_product_performance",
+    conflictTarget: ["product_id", "sku_id", "start_date", "end_date"],
+    insightDateKey: ["start_date", "end_date"],
+    filter_spend: false
+  },
+
+  "Báo cáo Đơn hàng Affiliate (Affiliate Order Detail)": {
+    tableName: "tts_affiliate_order",
+    conflictTarget: ["order_id", "sku_id", "content_id"],
+    insightDateKey: [],
+    filter_spend: false
   }
+
 };
 
 /**
@@ -492,14 +644,20 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
 
         // Xác định các cột cần Update (SET ... = EXCLUDED...)
         // Chúng ta update tất cả các cột TRỪ các cột nằm trong conflictTarget (khóa chính)
-        const columnsToUpdate = finalColumns.filter(col => !conflictTarget.includes(col));
+        const columnsToUpdate = finalColumns.filter(col => 
+            !conflictTarget.includes(col) && col !== 'updatedAt' && col !== 'createdAt'
+        );
 
         let updateClause = "";
         if (columnsToUpdate.length > 0) {
-          // Cú pháp: "column_name" = EXCLUDED."column_name"
-          // EXCLUDED tham chiếu đến giá trị mới đang cố gắng insert vào
-          const setStatements = columnsToUpdate.map(col => `"${col}" = EXCLUDED."${col}"`).join(", ");
-          updateClause = `DO UPDATE SET ${setStatements}`;
+
+          const setStatements = columnsToUpdate.map(col => `"${col}" = EXCLUDED."${col}"`);
+
+          setStatements.push(`"updatedAt" = CURRENT_TIMESTAMP`);
+
+          // 3. Nối lại thành chuỗi
+          updateClause = `DO UPDATE SET ${setStatements.join(", ")}`;
+
         } else {
           // Trường hợp hiếm: Bảng chỉ toàn khóa chính, không có dữ liệu khác để update
           updateClause = `DO NOTHING`;
@@ -516,8 +674,6 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
         // 7. Thực thi lệnh UPSERT
         const resultCount = await tx.$executeRawUnsafe(upsertSql, ...allInsertValues);
 
-        // Lưu ý: Với Upsert, Postgres có thể trả về số row bị ảnh hưởng khó đoán hơn (đôi khi update tính là 1, insert tính là 1)
-        // Tuy nhiên executeRawUnsafe thường trả về tổng số row inserted hoặc updated.
         totalUpsertedCount += resultCount;
         
         console.log(`   ... Chunk ${index + 1} done. Rows processed: ${resultCount}`);

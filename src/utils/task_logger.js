@@ -1,5 +1,6 @@
 import prisma from '../db/client.js';
-import logger from './logger.js'; 
+import logger from './logger.js';
+import { userPropertiesService } from '../services/user/properties.js'; 
 
 const FLUSH_INTERVAL_MS = 5000;      // Ghi xuống DB mỗi 5 giây
 const BUFFER_SIZE = 100;             // Hoặc ghi khi gom đủ 100 dòng log
@@ -96,30 +97,26 @@ export class TaskLogger {
   /**
    * Cập nhật message vào cột settings của User
    * (Hàm này đã được throttle để không gọi quá nhiều)
+   * Now uses optimistic locking to prevent race conditions
    */
   async _updateTaskStatusInDb(message) {
     try {
-      // Lưu ý: Update JSONB liên tục có thể gây race condition nhẹ, 
-      // nhưng với throttle 2s thì chấp nhận được cho message tiến độ.
-      
-      const user = await prisma.user.findUnique({
-        where: { id: this.userId },
-        select: { settings: true }
-      });
-      
-      if (!user || !user.settings) return;
-      
-      const settings = user.settings;
-      const currentTask = settings["TASK_MANAGER_CURRENT_TASK"];
+      // Get current task from settings
+      const currentTask = await userPropertiesService.getUserSetting(
+        this.userId,
+        "TASK_MANAGER_CURRENT_TASK"
+      );
 
       // Chỉ cập nhật nếu Task ID khớp (để tránh ghi đè task mới nếu task cũ chạy quá lâu)
       if (currentTask && currentTask.taskId === this.taskId) {
         currentTask.progress.message = message;
-        
-        await prisma.user.update({
-          where: { id: this.userId },
-          data: { settings: settings }
-        });
+
+        // Update with optimistic locking and retry
+        await userPropertiesService.setUserSetting(
+          this.userId,
+          "TASK_MANAGER_CURRENT_TASK",
+          currentTask
+        );
       }
     } catch (e) {
       // Không throw error để tránh ảnh hưởng luồng chính

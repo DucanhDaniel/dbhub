@@ -149,24 +149,19 @@ async function getDateAndKeyFormat(userId) {
  * @param {string} userId - ID của user
  */
 async function clearLicenseInfo(userId) {
-  // Lấy settings hiện tại
-  const currentSettings = await userPropertiesService.getAllUserSettings(userId);
-  
-  // Xóa các key liên quan đến license
-  delete currentSettings.SAVED_LICENSE_KEY;
-  delete currentSettings.SAVED_NUM_ACCOUNT;
-  delete currentSettings.SAVED_EXPIRATIONDATE;
-  delete currentSettings.SAVED_NEW_UPDATE;
-  delete currentSettings.SAVED_EXPIRATIONDATE_FORMAT;
-  delete currentSettings.SAVED_LICENSE_KEY_FORMAT;
-  delete currentSettings.SAVED_USER_EMAIL_FORMAT;
-
   try {
-    // Ghi đè lại toàn bộ settings
-    await prisma.user.update({
-      where: { id: userId },
-      data: { settings: currentSettings }
-    });
+    // Xóa các key liên quan đến license với optimistic locking
+    const updates = {
+      SAVED_LICENSE_KEY: null,
+      SAVED_NUM_ACCOUNT: null,
+      SAVED_EXPIRATIONDATE: null,
+      SAVED_NEW_UPDATE: null,
+      SAVED_EXPIRATIONDATE_FORMAT: null,
+      SAVED_LICENSE_KEY_FORMAT: null,
+      SAVED_USER_EMAIL_FORMAT: null
+    };
+
+    await userPropertiesService.updateUserSettings(userId, updates);
     logger.info(`Đã xóa thông tin license cho user ${userId}`);
     return { success: true, message: "License key cleared successfully" };
   } catch (e) {
