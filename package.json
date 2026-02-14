@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.18.0",
-    "axios": "^1.13.2",
+    "axios": "^1.13.5",
     "bcryptjs": "^3.0.3",
     "bluebird": "^3.7.2",
     "bullmq": "^5.66.2",
