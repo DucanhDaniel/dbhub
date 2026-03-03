@@ -20,7 +20,7 @@ services:
   watchdog:
     build: .
     container_name: opendb_watchdog
-    command: ["node", "src/schedule-entry.js"]
+    command: [ "node", "src/schedule-entry.js" ]
     restart: always
     env_file:
       - ./.env
@@ -38,9 +38,9 @@ services:
     volumes:
       - opendb_redis_data:/data
     command: redis-server --requirepass ${REDIS_PASSWORD}
-    
+
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} set health_check 'ok' || exit 1"]
+      test: [ "CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} set health_check 'ok' || exit 1" ]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -72,33 +72,33 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
 
   redis-insight:
-      image: redis/redisinsight:latest
-      container_name: opendb_redis_insight
-      ports:
-        - "5540:5540"
-      depends_on:
-        - redis
-      volumes:
-        - redis_insight_data:/data
-        
+    image: redis/redisinsight:latest
+    container_name: opendb_redis_insight
+    ports:
+      - "5540:5540"
+    depends_on:
+      - redis
+    volumes:
+      - redis_insight_data:/data
+
   frontend:
-      image: vietban2005/gas_to_host
-      container_name: frontend
-      ports:
-        - "3000:3000"
-  
+    image: vietban2005/gas_to_host
+    container_name: frontend
+    ports:
+      - "3000:3000"
+
   facebook_batch_request_server:
     image: phamducanh2k5/fb_batch_request_server:latest
     container_name: facebook_batch_request_server
-    ports:
-      - "8010:8010" # ONLY FOR TESTING PURPOSES
+    # ports:
+    #   - "8010:8010" # ONLY FOR TESTING PURPOSES
     environment:
       - LOG_DIR=/app/logs
     volumes:
       - ./logs:/app/logs
       - ./static:/app/static
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8010/health || exit 1"]
+      test: [ "CMD-SHELL", "curl -f http://localhost:8010/health || exit 1" ]
       interval: 10s
       timeout: 5s
       retries: 5

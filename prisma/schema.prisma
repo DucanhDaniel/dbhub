@@ -44,6 +44,7 @@ model FAD_CampaignOverviewReport {
   spend  Float?
   reach  Int?
   clicks Int?
+  impressions Int?
   cpc    Float?
   cpm    Float?
   ctr    Float?
@@ -63,6 +64,14 @@ model FAD_CampaignOverviewReport {
   purchaseROAS            Float? // "Purchase ROAS"
   websitePurchases        Int? // "Website Purchases"
   onFacebookPurchases     Int? // "On-Facebook Purchases"
+  messagingFirstReply     Int? // "New Messaging Connections (N)"
+  costPerMessagingFirstReply Float? // "Cost per New Messaging (N)"
+
+  completedRegistration   Int? // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                Int? // ThruPlay
+  costPerThruPlay         Float? // Chi phí / ThruPlay
+
 
   @@unique([user_id, account_id, id, date_start, date_stop])
   @@index([user_id])
@@ -86,6 +95,8 @@ model FAD_CampaignPerformanceByAge {
   age String?
 
   // 3.Chỉ số Hiệu suất & Chuyển đổi
+  messagingFirstReply Int?
+  costPerMessagingFirstReply Float?
   spend                   Float?
   newMessagingConnections Int?
   costPerNewMessaging     Float?
@@ -97,6 +108,11 @@ model FAD_CampaignPerformanceByAge {
   purchaseROAS            Float?
   websitePurchases        Int?
   onFacebookPurchases     Int?
+
+  completedRegistration   Int? // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                Int? // ThruPlay
+  costPerThruPlay         Float? // Chi phí / ThruPlay
 
   // 4.Khoảng thời gian tải dữ liệu
   date_start DateTime?
@@ -124,6 +140,8 @@ model FAD_CampaignPerformanceByGender {
   gender String?
 
   // 3.Chỉ số Hiệu suất & Chuyển đổi
+  messagingFirstReply Int?
+  costPerMessagingFirstReply Float?
   spend                   Float?
   newMessagingConnections Int?
   costPerNewMessaging     Float?
@@ -135,6 +153,11 @@ model FAD_CampaignPerformanceByGender {
   purchaseROAS            Float?
   websitePurchases        Int?
   onFacebookPurchases     Int?
+
+  completedRegistration   Int? // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                Int? // ThruPlay
+  costPerThruPlay         Float? // Chi phí / ThruPlay
 
   // 4.Khoảng thời gian tải dữ liệu
   date_start DateTime?
@@ -172,6 +195,8 @@ model FAD_CampaignPerformanceByPlatform {
   clicks      Int?
 
   // 5.Chỉ số Chuyển đổi (Conversion)
+  messagingFirstReply Int?
+  costPerMessagingFirstReply Float?
   newMessagingConnections Int?
   costPerNewMessaging     Float?
   leads                   Int?
@@ -182,6 +207,11 @@ model FAD_CampaignPerformanceByPlatform {
   purchaseROAS            Float?
   websitePurchases        Int?
   onFacebookPurchases     Int?
+
+  completedRegistration   Int? // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                Int? // ThruPlay
+  costPerThruPlay         Float? // Chi phí / ThruPlay
 
   @@unique([user_id, account_id, date_start, date_stop, campaign_id, publisher_platform, platform_position])
   @@index([user_id])
@@ -211,6 +241,8 @@ model FAD_CampaignPerformanceByRegion {
   ctr         Float?
 
   // 4.Chỉ số Chuyển đổi (Conversion)
+  messagingFirstReply Int?
+  costPerMessagingFirstReply Float?
   newMessagingConnections Int?
   costPerNewMessaging     Float?
   leads                   Int?
@@ -220,6 +252,11 @@ model FAD_CampaignPerformanceByRegion {
   purchaseValue           Float?
   websitePurchases        Int?
   onFacebookPurchases     Int?
+
+  completedRegistration   Int? // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                Int? // ThruPlay
+  costPerThruPlay         Float? // Chi phí / ThruPlay
 
   // 5.Khoảng thời gian lấy dữ liệu
   date_start DateTime?
@@ -265,6 +302,8 @@ model FAD_AdSetPerformanceReport {
   cpm         Float?
 
   // 5.Chỉ số Chuyển đổi (Conversion)
+  messagingFirstReply          Int?
+  costPerMessagingFirstReply     Float?
   newMessagingConnections Int?
   costPerNewMessaging     Float?
   leads                   Int?
@@ -275,6 +314,22 @@ model FAD_AdSetPerformanceReport {
   purchaseROAS            Float?
   websitePurchases        Int?
   onFacebookPurchases     Int?
+
+  completedRegistration        Int?   // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                     Int?   // ThruPlay
+  costPerThruPlay              Float? // Chi phí / ThruPlay
+
+  postComments                 Int?   // Post comments
+  linkClicks                   Int?   // Link clicks
+  costPerUniqueLinkClick       Float? // Cost per unique link click
+  leadsConversionValue         Float? // Leads Conversion Value
+  landingPageViews             Int?   // Landing page views
+  costPerLandingPageView       Float? // Cost per landing page view
+  addsToCart                   Int?   // Adds to cart
+  costPerAddToCart             Float? // Cost per add to cart
+  checkoutsInitiated           Int?   // Checkouts Initiated
+  costPerCheckoutInitiated     Float? // Cost per checkout initiated
 
   // Khoảng thời gian lấy dữ liệu
   date_start DateTime?
@@ -319,6 +374,8 @@ model FAD_AdPerformanceReport {
   frequency   Float?
 
   // 5.Chỉ số Chuyển đổi (Conversion)
+  messagingFirstReply          Int?
+  costPerMessagingFirstReply     Float?
   newMessagingConnections Int?
   costPerNewMessaging     Float?
   leads                   Int?
@@ -329,6 +386,22 @@ model FAD_AdPerformanceReport {
   purchaseROAS            Float?
   websitePurchases        Int?
   onFacebookPurchases     Int?
+
+  completedRegistration   Int? // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                Int? // ThruPlay
+  costPerThruPlay         Float? // Chi phí / ThruPlay
+
+  postComments                 Int?   // Post comments
+  linkClicks                   Int?   // Link clicks
+  costPerUniqueLinkClick       Float? // Cost per unique link click
+  leadsConversionValue         Float? // Leads Conversion Value
+  landingPageViews             Int?   // Landing page views
+  costPerLandingPageView       Float? // Cost per landing page view
+  addsToCart                   Int?   // Adds to cart
+  costPerAddToCart             Float? // Cost per add to cart
+  checkoutsInitiated           Int?   // Checkouts Initiated
+  costPerCheckoutInitiated     Float? // Cost per checkout initiated
 
   // 6.Khoảng thời gian lấy dữ liệu
   date_start DateTime?
@@ -364,6 +437,8 @@ model FAD_AccountDailyReport {
   frequency   Float?
 
   // 3.Chỉ số Chuyển đổi (Conversion)
+  messagingFirstReply          Int?
+  costPerMessagingFirstReply     Float?
   newMessagingConnections Int?
   costPerNewMessaging     Float?
   leads                   Int?
@@ -374,6 +449,22 @@ model FAD_AccountDailyReport {
   purchaseROAS            Float?
   websitePurchases        Int?
   onFacebookPurchases     Int?
+
+  completedRegistration   Int? // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                Int? // ThruPlay
+  costPerThruPlay         Float? // Chi phí / ThruPlay
+
+  postComments                 Int?   // Post comments
+  linkClicks                   Int?   // Link clicks
+  costPerUniqueLinkClick       Float? // Cost per unique link click
+  leadsConversionValue         Float? // Leads Conversion Value
+  landingPageViews             Int?   // Landing page views
+  costPerLandingPageView       Float? // Cost per landing page view
+  addsToCart                   Int?   // Adds to cart
+  costPerAddToCart             Float? // Cost per add to cart
+  checkoutsInitiated           Int?   // Checkouts Initiated
+  costPerCheckoutInitiated     Float? // Cost per checkout initiated
 
   @@unique([user_id, account_id, date_start, date_stop])
   @@index([user_id])
@@ -406,6 +497,8 @@ model FAD_CampaignDailyReport {
   frequency   Float?
 
   // 3.Chỉ số Chuyển đổi (Conversion)
+  messagingFirstReply          Int?
+  costPerMessagingFirstReply     Float?
   newMessagingConnections Int?
   costPerNewMessaging     Float?
   leads                   Int?
@@ -416,6 +509,22 @@ model FAD_CampaignDailyReport {
   purchaseROAS            Float?
   websitePurchases        Int?
   onFacebookPurchases     Int?
+
+  completedRegistration        Int?   // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                     Int?   // ThruPlay
+  costPerThruPlay              Float? // Chi phí / ThruPlay
+
+  postComments                 Int?   // Post comments
+  linkClicks                   Int?   // Link clicks
+  costPerUniqueLinkClick       Float? // Cost per unique link click
+  leadsConversionValue         Float? // Leads Conversion Value
+  landingPageViews             Int?   // Landing page views
+  costPerLandingPageView       Float? // Cost per landing page view
+  addsToCart                   Int?   // Adds to cart
+  costPerAddToCart             Float? // Cost per add to cart
+  checkoutsInitiated           Int?   // Checkouts Initiated
+  costPerCheckoutInitiated     Float? // Cost per checkout initiated
 
   @@unique([user_id, account_id, campaign_id, date_start, date_stop])
   @@index([user_id])
@@ -459,6 +568,8 @@ model FAD_AdSetDailyReport {
   frequency   Float?
 
   // 5.Chỉ số Chuyển đổi (Conversion)
+  messagingFirstReply          Int?
+  costPerMessagingFirstReply     Float?
   newMessagingConnections Int?
   costPerNewMessaging     Float?
   leads                   Int?
@@ -469,6 +580,11 @@ model FAD_AdSetDailyReport {
   purchaseROAS            Float?
   websitePurchases        Int?
   onFacebookPurchases     Int?
+
+  completedRegistration        Int?   // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                     Int?   // ThruPlay
+  costPerThruPlay              Float? // Chi phí / ThruPlay
 
   @@unique([user_id, account_id, date_start, date_stop, campaign_id, id])
   @@index([user_id])
@@ -510,6 +626,8 @@ model FAD_AdDailyReport {
   frequency   Float?
 
   // 4.Chỉ số Chuyển đổi (Conversion)
+  messagingFirstReply          Int?
+  costPerMessagingFirstReply     Float?
   newMessagingConnections Int?
   costPerNewMessaging     Float?
   leads                   Int?
@@ -520,6 +638,24 @@ model FAD_AdDailyReport {
   purchaseROAS            Float?
   websitePurchases        Int?
   onFacebookPurchases     Int?
+
+  completedRegistration        Int?   // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                     Int?   // ThruPlay
+  costPerThruPlay              Float? // Chi phí / ThruPlay
+
+  postComments                 Int?   // Post comments
+  linkClicks                   Int?   // Link clicks
+  costPerUniqueLinkClick       Float? // Cost per unique link click
+  leadsConversionValue         Float? // Leads Conversion Value
+  landingPageViews             Int?   // Landing page views
+  costPerLandingPageView       Float? // Cost per landing page view
+  addsToCart                   Int?   // Adds to cart
+  costPerAddToCart             Float? // Cost per add to cart
+  checkoutsInitiated           Int?   // Checkouts Initiated
+  costPerCheckoutInitiated     Float? // Cost per checkout initiated
+  pageLikes                    Int?   // Page Likes
+  costPageLikes                Float? // Cost Page Likes
 
   @@unique([user_id, account_id, date_start, date_stop, campaign_id, adset_id, id])
   @@index([user_id])
@@ -569,11 +705,18 @@ model FAD_AdCreativeReport {
   cpm         Float?
 
   // 5.Chỉ số Chuyển đổi (Conversion)
+  messagingFirstReply          Int?
+  costPerMessagingFirstReply     Float?
   newMessagingConnections Int?
   costPerNewMessaging     Float?
   purchases               Int?
   purchaseValue           Float?
   purchaseROAS            Float?
+
+  completedRegistration        Int?   // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                     Int?   // ThruPlay
+  costPerThruPlay              Float? // Chi phí / ThruPlay
 
   // 6.Khoảng thời gian lấy dữ liệu
   date_start DateTime?
@@ -582,6 +725,321 @@ model FAD_AdCreativeReport {
   @@unique([user_id, account_id, date_start, date_stop, campaign_id, adset_id, id])
   @@index([user_id])
   @@map("fad_ad_creative_report")
+}
+
+// Campaign Performance by Hour (Audience Time)
+model FAD_CampaignPerformanceByHour {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1.Thông tin Định danh
+  campaign_id   String?
+  campaign_name String? @db.Text()
+  account_id    String?
+  account_name  String? @db.Text()
+
+  // 2.Phân loại (Breakdown)
+  hour_of_day String?
+  date_start  DateTime?
+  date_stop   DateTime?
+
+  // 3.Chỉ số Hiệu suất
+  spend       Float?
+  impressions Int?
+  clicks      Int?
+  ctr         Float?
+  cpc         Float?
+  cpm         Float?
+
+  // 4.Chỉ số Chuyển đổi (Conversion)
+  messagingFirstReply Int?
+  costPerMessagingFirstReply Float?
+  newMessagingConnections      Int?
+  costPerNewMessaging          Float?
+  leads                        Int?
+  costLeads                    Float?
+  purchases                    Int?
+  costPurchases                Float?
+  purchaseValue                Float?
+  purchaseROAS                 Float?
+  completedRegistration        Int?   // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                     Int?   // ThruPlay
+  costPerThruPlay              Float? // Chi phí / ThruPlay
+
+  @@unique([user_id, account_id, campaign_id, date_start, date_stop, hour_of_day])
+  @@index([user_id])
+  @@map("fad_campaign_performance_by_hour")
+}
+
+// Campaign Performance by AGE & GENDER
+model FAD_CampaignPerfByAgeGender {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1.Thông tin Chiến dịch
+  campaign_id   String?
+  campaign_name String? @db.Text()
+  account_id    String?
+  account_name  String? @db.Text()
+
+  // 2.Phân loại (Breakdown)
+  age    String?
+  gender String?
+
+  // 3.Chỉ số Hiệu suất & Chuyển đổi
+  messagingFirstReply          Int?
+  costPerMessagingFirstReply     Float?
+  spend                        Float?
+  newMessagingConnections      Int?
+  costPerNewMessaging          Float?
+  leads                        Int?
+  costLeads                    Float?
+  purchases                    Int?
+  costPurchases                Float?
+  purchaseValue                Float?
+  purchaseROAS                 Float?
+  websitePurchases             Int?
+  onFacebookPurchases          Int?
+  completedRegistration        Int?   // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                     Int?   // ThruPlay
+  costPerThruPlay              Float? // Chi phí / ThruPlay
+
+  // 4.Khoảng thời gian tải dữ liệu
+  date_start DateTime?
+  date_stop  DateTime?
+
+  @@unique([user_id, account_id, campaign_id, date_start, date_stop, age, gender])
+  @@index([user_id])
+  @@map("fad_campaign_perf_by_age_gender")
+}
+
+// Ad Creative Daily Report
+model FAD_AdCreativeDailyReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1.Thông tin định danh
+  id            String?
+  name          String? @db.Text()
+  adset_id      String?
+  adset_name    String? @db.Text()
+  campaign_id   String?
+  campaign_name String? @db.Text()
+  account_id    String?
+  account_name  String? @db.Text()
+
+  // 2.Trạng thái
+  status           String?
+  effective_status String?
+
+  // 3.Thông tin Sáng tạo
+  creative_id                String?
+  actor_id                   String?
+  page_name                  String? @db.Text()
+  creative_title             String? @db.Text
+  creative_body              String? @db.Text
+  creative_thumbnail_url     String? @db.Text
+  creative_thumbnail_raw_url String? @db.Text
+  creative_link              String?
+
+  // 4.Chỉ số Hiệu suất
+  spend       Float?
+  impressions Int?
+  reach       Int?
+  clicks      Int?
+  ctr         Float?
+  cpc         Float?
+  cpm         Float?
+  frequency   Float?
+
+  // 5.Chỉ số Tương tác
+  postEngagement Int?   // Post engagement
+  postReactions  Int?   // Post reactions
+  postComments   Int?   // Post comments
+  linkClicks     Int?   // Link clicks
+
+  // 6.Chỉ số Chuyển đổi
+  messagingFirstReply          Int?
+  costPerMessagingFirstReply     Float?
+  newMessagingConnections      Int?
+  costPerNewMessaging          Float?
+  leads                        Int?
+  costLeads                    Float?
+  purchases                    Int?
+  costPurchases                Float?
+  purchaseValue                Float?
+  purchaseROAS                 Float?
+  completedRegistration        Int?   // Hoàn tất đăng ký
+  costPerCompletedRegistration Float? // Chi phí / Hoàn tất đăng ký
+  thruPlay                     Int?   // ThruPlay
+  costPerThruPlay              Float? // Chi phí / ThruPlay
+
+  // 7.Video Views Detail
+  videoViews3s  Int?   // Video Views (3s)
+  videoViews30s Int?   // Video Views (30s)
+  videoViewsP25 Int?   // Video Views (25%)
+  videoViewsP50 Int?   // Video Views (50%)
+  videoViewsP75 Int?   // Video Views (75%)
+  videoViewsP95 Int?   // Video Views (95%)
+  videoViewsP100 Int?  // Video Views (100%)
+  videoThruPlay  Int?  // Video ThruPlay
+  avgTimeWatched Float? // Avg Time Watched
+  videoPlays     Int?  // Video Plays
+
+  // 8.Khoảng thời gian
+  date_start DateTime?
+  date_stop  DateTime?
+
+  @@unique([user_id, account_id, campaign_id, adset_id, id, date_start, date_stop])
+  @@index([user_id])
+  @@map("fad_ad_creative_daily_report")
+}
+
+// AGE & GENDER Detailed Report (Ad level breakdown)
+model FAD_AgeGenderDetailedReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thời gian & Tài khoản
+  date_start   DateTime?
+  date_stop    DateTime?
+  account_id   String?
+  account_name String? @db.Text()
+
+  // 2. Thông tin Quảng cáo
+  campaign_id   String?
+  campaign_name String? @db.Text()
+  creative_name String? @db.Text()
+  adset_bid_strategy String?
+  adset_bid_amount Float?
+  adset_id      String?
+  adset_name    String? @db.Text()
+  id            String? // ad_id
+  name          String? @db.Text()
+  age           String?
+  gender        String?
+
+  // 3. Thông tin Sáng tạo
+  creative_id            String?
+  creative_thumbnail_url String? @db.Text
+  creative_link          String?
+
+  // 4. Chi phí & Hiệu suất
+  spend            Float?
+  impressions      Int?
+  reach            Int?
+  clicks           Int?
+  cpc              Float?
+  cpm              Float?
+  ctr              Float?
+  frequency        Float?
+  inlineLinkClicks Int?   // Inline link clicks
+  outboundClicks   Int?   // outbound_clicks
+  inlineLinkClickCtr    Float? // Inline link CTR
+  outboundClickCtr Float? // outbound_click_ctr
+
+  // 5. Messaging & Tương tác
+  newMessagingContacts Int?
+  costPerNewMessaging     Float?
+  postComments            Int?
+  postEngagements         Int?
+  postReactions           Int?
+
+  // 6. Video & Landing Page
+  landingPageViews  Int?
+  costPerLandingPageView Float?
+  thruPlay          Int?
+  costPerThruPlay   Float?
+  videoViewsP25     Int?
+  videoViewsP50     Int?
+  videoViewsP75     Int?
+  videoViewsP95     Int?
+  videoViewsP100    Int?
+
+  postSaves Int?
+  postShares Int?
+  photoViews Int?
+  messagingConversationsStarted Int?
+  costPerMessagingConversationStarted Float?
+  
+
+  @@unique([user_id, account_id, campaign_id, adset_id, id, date_start, date_stop, age, gender])
+  @@index([user_id])
+  @@map("fad_age_gender_detailed_report")
+}
+
+// Location Detailed Report (Ad level breakdown country/region)
+model FAD_LocationDetailedReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thời gian & Tài khoản
+  date_start   DateTime?
+  date_stop    DateTime?
+  account_id   String?
+  account_name String? @db.Text()
+
+  // 2. Thông tin Quảng cáo & Vị trí
+  adset_bid_strategy String?
+  adset_bid_amount Float?
+  campaign_id   String?
+  campaign_name String? @db.Text()
+  creative_name String? @db.Text()
+  adset_id      String?
+  adset_name    String? @db.Text()
+  id            String? // ad_id
+  ad_name       String? @db.Text()
+  country       String?
+  region        String?
+
+  // 3. Thông tin Sáng tạo
+  creative_id            String?
+  creative_thumbnail_url String? @db.Text
+
+  // 4. Chi phí & Hiệu suất
+  spend            Float?
+  impressions      Int?
+  reach            Int?
+  clicks           Int?
+  cpc              Float?
+  cpm              Float?
+  ctr              Float?
+  frequency        Float?
+  inlineLinkClicks Int?   // Inline link clicks
+  outboundClicks   Int?   // outbound_clicks
+
+  // 5. Messaging & Tương tác
+  messagingConversationsStarted Int?
+  newMessagingContacts Int?
+  costPerMessagingConversationStarted     Float?
+  postComments            Int?
+  postEngagements         Int?
+  postReactions           Int?
+  postSaves               Int?
+  postShares              Int?
+  photoViews              Int?
+
+  // 6. Video & Landing Page
+  landingPageViews Int?
+  costPerLandingPageView Float?
+  videoPlays       Int?
+  thruPlay         Int?
+
+  @@unique([user_id, account_id, campaign_id, adset_id, id, date_start, date_stop, country, region])
+  @@index([user_id])
+  @@map("fad_location_detailed_report")
 }
 
 // BM & Ad Accounts

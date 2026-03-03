@@ -23,6 +23,8 @@ export async function processFacebookJob(options, accessToken, userId, task_logg
   const { taskId, templateName } = options;
   const templateConfig = getFacebookTemplateConfigByName(templateName);
 
+  console.log(templateConfig);
+
   if (!templateConfig) {
     throw new Error(`Template Facebook không được hỗ trợ: "${templateName}"`);
   }

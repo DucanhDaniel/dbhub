@@ -8,6 +8,7 @@ import { userPropertiesService } from '../services/user/properties.js';
 import { sendEmail } from '../services/emailer/emailer.service.js'
 
 import { processFacebookJob } from '../services/facebook/index.js';
+import { processFacebookV2Job } from '../services/facebook_v2/index.js';
 import { processTiktokJob } from '../services/tiktok/index.js';
 import { processPoscakeJob } from '../services/pancake/index.js';
 import { processTiktokShopJob } from '../services/tiktokshop/index.js';
@@ -25,10 +26,10 @@ export const processJobWorker = async (job) => {
   // console.log(job);
 
   if (job.name.startsWith('sched:')) {
-        logger.info(`[Worker] Nhận lịch: ${job.name}`);
-        return processScheduleTrigger(job);
-    }
-  
+    logger.info(`[Worker] Nhận lịch: ${job.name}`);
+    return processScheduleTrigger(job);
+  }
+
   // 1. Bắt đầu đo giờ
   const startTime = Date.now();
   let status = "FAILED";
@@ -49,17 +50,18 @@ export const processJobWorker = async (job) => {
     // }
 
     let result; // { status, data, newRows }
-    
+
     if (task.taskType.startsWith("FACEBOOK_")) {
-      result = await processFacebookJob(task.params, accessToken, userId, task_logger);
-    
+      // result = await processFacebookJob(task.params, accessToken, userId, task_logger);
+      result = await processFacebookV2Job(task.params, accessToken, userId, task_logger);
+
     } else if (task.taskType.startsWith("TIKTOK_")) {
       result = await processTiktokJob(task, accessToken, userId, task_logger);
-      
+
     } else if (task.taskType.startsWith("GOOGLE_")) {
       // result = await processGoogleJob(task.params, accessToken, userId);
       throw new Error("Google processor chưa được implement");
-      
+
     } else if (task.taskType.startsWith("POSCAKE_")) {
       result = await processPoscakeJob(task.params, accessToken, userId, task_logger, taskId);
       console.log("Thoát processor poscake");
@@ -71,9 +73,9 @@ export const processJobWorker = async (job) => {
     }
 
     console.log("Đang đóng logger...");
-    await task_logger.close(); 
+    await task_logger.close();
     console.log("Logger đã đóng.");
-    
+
     // Cập nhật trạng thái
     const finalMessage = `Hoàn tất! (Tổng cộng ${result.newRows || 0} dòng mới)`;
     rowsWritten = result.newRows || 0;
@@ -118,7 +120,7 @@ export const processJobWorker = async (job) => {
         await sendTaskStatusEmail(task, userId, taskId, status, rowsWritten, durationMs);
       }
 
-            
+
       logger.info(`[Metric] Ghi nhận lịch sử chạy cho Task ${taskId} (Schedule: ${scheduleId || 'Manual'})`);
 
     } catch (e) {
@@ -128,31 +130,31 @@ export const processJobWorker = async (job) => {
 };
 
 async function sendTaskStatusEmail(task, userId, taskId, status, rowsWritten, durationMs) {
-        try {
-          const user = await prisma.user.findUnique({
-            where: { id: userId },
-            select: { email: true } 
-          });
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true }
+    });
 
-          if (user && user.email) {
-            // 2. Lấy log từ DB và sắp xếp luôn bằng Prisma
-            const logs = await prisma.taskLog.findMany({
-              where: { taskId: taskId },
-              orderBy: { timestamp: 'asc' }, // Sắp xếp tăng dần theo thời gian
-              // take: 50 // (Tùy chọn) Chỉ lấy 50 dòng log cuối để tránh email quá dài
-            });
+    if (user && user.email) {
+      // 2. Lấy log từ DB và sắp xếp luôn bằng Prisma
+      const logs = await prisma.taskLog.findMany({
+        where: { taskId: taskId },
+        orderBy: { timestamp: 'asc' }, // Sắp xếp tăng dần theo thời gian
+        // take: 50 // (Tùy chọn) Chỉ lấy 50 dòng log cuối để tránh email quá dài
+      });
 
-            // 3. Format log thành chuỗi HTML dễ đọc
-            const logHtml = logs.map(log => {
-               const time = new Date(log.timestamp).toLocaleTimeString('vi-VN');
-               // Tô màu cho log lỗi
-               const color = log.level === 'ERROR' ? 'red' : 'black'; 
-               return `<div style="color: ${color}">[${time}] [${log.level}] ${log.message}</div>`;
-            }).join('');
+      // 3. Format log thành chuỗi HTML dễ đọc
+      const logHtml = logs.map(log => {
+        const time = new Date(log.timestamp).toLocaleTimeString('vi-VN');
+        // Tô màu cho log lỗi
+        const color = log.level === 'ERROR' ? 'red' : 'black';
+        return `<div style="color: ${color}">[${time}] [${log.level}] ${log.message}</div>`;
+      }).join('');
 
-            // 4. Nội dung email
-            const subject = `[OpenDB] Báo cáo Task: ${task.params.templateName}`;
-            const htmlContent = `
+      // 4. Nội dung email
+      const subject = `[OpenDB] Báo cáo Task: ${task.params.templateName}`;
+      const htmlContent = `
               <h3>Kết quả chạy Task</h3>
               <ul>
                 <li><b>Thời gian:</b> ${new Date().toLocaleString('vi-VN')}</li>
@@ -168,14 +170,14 @@ async function sendTaskStatusEmail(task, userId, taskId, status, rowsWritten, du
               </div>
             `;
 
-            await sendEmail(user.email, subject, htmlContent); 
-            
-            console.log(`[Email] Đã gửi báo cáo tới ${user.email}`);
-          }
-        } catch (mailError) {
-          console.error(`[Email Error] Không thể gửi mail báo cáo: ${mailError.message}`);
-          // Không throw error để tránh làm fail cả task chỉ vì lỗi gửi mail
-        }
+      await sendEmail(user.email, subject, htmlContent);
+
+      console.log(`[Email] Đã gửi báo cáo tới ${user.email}`);
+    }
+  } catch (mailError) {
+    console.error(`[Email Error] Không thể gửi mail báo cáo: ${mailError.message}`);
+    // Không throw error để tránh làm fail cả task chỉ vì lỗi gửi mail
+  }
 }
 
 /**
