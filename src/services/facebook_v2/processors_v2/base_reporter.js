@@ -6,7 +6,8 @@
 import axios from 'axios';
 import { EnhancedBackoffHandler } from './err_handler/backoff_handler.js';
 import { CONVERSION_METRICS_MAP, EFFECTIVE_STATUS_FILTERS, FACEBOOK_REPORT_TEMPLATES_STRUCTURE } from '../constants.js';
-
+import { configDotenv } from 'dotenv';
+configDotenv();
 /**
  * Base class cho việc lấy dữ liệu từ Facebook Graph API sử dụng batch requests.
  * Hỗ trợ rate limit backoff, retry logic, và pagination.
@@ -14,8 +15,7 @@ import { CONVERSION_METRICS_MAP, EFFECTIVE_STATUS_FILTERS, FACEBOOK_REPORT_TEMPL
 class FacebookAdsBaseReporter {
     // Constants
     static API_VERSION = 'v24.0';
-    // static BATCH_API_URL = 'http://facebook_batch_server:8010/batch'; // FastAPI endpoint
-    static BATCH_API_URL = 'http://localhost:8010/batch'; // FastAPI endpoint
+    static BATCH_API_URL = process.env.FACEBOOK_BATCH_API_URL || 'http://facebook_batch_request_server:8010/batch'; // FastAPI endpoint
 
     static MAX_BACKOFF_SECONDS = 360; // 6 phút
     static DEFAULT_BATCH_SIZE = 20;
@@ -189,7 +189,7 @@ class FacebookAdsBaseReporter {
             return data;
 
         } catch (error) {
-            console.error(`Batch request failed: ${error.message}`);
+            console.error(`Batch request failed: ${error}`);
             throw error;
         }
     }

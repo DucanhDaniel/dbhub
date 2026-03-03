@@ -140,17 +140,17 @@ export async function processFacebookV2Job(options, accessToken, userId, task_lo
                 taskId
             );
 
-            try {
-                const debugPath = path.resolve(process.cwd(), 'data/debug');
-                if (!fs.existsSync(debugPath)) {
-                    fs.mkdirSync(debugPath, { recursive: true });
-                }
-                const debugFile = path.join(debugPath, `${templateName}.json`);
-                fs.writeFileSync(debugFile, JSON.stringify(processorResult.data, null, 2));
-                task_logger.info(`Đã ghi dữ liệu debug log ra file: ${debugFile}`);
-            } catch (err) {
-                task_logger.error(`Lỗi khi ghi dữ liệu debug: ${err.message}`);
-            }
+            // try {
+            //     const debugPath = path.resolve(process.cwd(), 'data/debug');
+            //     if (!fs.existsSync(debugPath)) {
+            //         fs.mkdirSync(debugPath, { recursive: true });
+            //     }
+            //     const debugFile = path.join(debugPath, `${templateName}.json`);
+            //     fs.writeFileSync(debugFile, JSON.stringify(processorResult.data, null, 2));
+            //     task_logger.info(`Đã ghi dữ liệu debug log ra file: ${debugFile}`);
+            // } catch (err) {
+            //     task_logger.error(`Lỗi khi ghi dữ liệu debug: ${err.message}`);
+            // }
 
             processorResult.newRows = dbResult.count;
 
