@@ -6,21 +6,21 @@ import { randomUUID } from 'crypto'; // Native Node.js
 // --- TYPE_CONFIG và KEY_MAP ---
 const DB_BATCH_SIZE_ROWS = 200;
 const TYPE_CONFIG = {
-  TEXT: new Set([
-    "advertiser_id", "campaign_id", "store_id", "item_group_id", "item_id",
-    "tt_user_id", "video_id", "id", "adset_id", "account_id", "name",
-    "objective", "account_name", "status", "effective_status", "buying_type",
-    "bid_strategy", "age", "gender", "publisher_platform", "platform_position",
-    "region", "adset_name", "account_currency", "creative_id", "actor_id",
-    "page_name", "creative_title", "creative_body", "creative_thumbnail_url",
-    "creative_thumbnail_raw_url", "creative_link", "bm_id", "bm_name",
-    "bm_verification_status", "bm_profile_picture_uri", "account_type",
-    "account_status_text", "currency", "timezone_name", "current_payment_method",
-    "eventType", "dateTimeInTimezone", "transactionId", "action", "type",
-    "billingHubLink", "downloadInvoiceLink", "platform", "user_id", "order_id", "system_id", "shop_id",
+  TEXT: new Set([
+    "advertiser_id", "campaign_id", "store_id", "item_group_id", "item_id",
+    "tt_user_id", "video_id", "id", "adset_id", "account_id", "name",
+    "objective", "account_name", "status", "effective_status", "buying_type",
+    "bid_strategy", "age", "gender", "publisher_platform", "platform_position",
+    "region", "adset_name", "account_currency", "creative_id", "actor_id",
+    "page_name", "creative_title", "creative_body", "creative_thumbnail_url",
+    "creative_thumbnail_raw_url", "creative_link", "bm_id", "bm_name",
+    "bm_verification_status", "bm_profile_picture_uri", "account_type",
+    "account_status_text", "currency", "timezone_name", "current_payment_method",
+    "eventType", "dateTimeInTimezone", "transactionId", "action", "type",
+    "billingHubLink", "downloadInvoiceLink", "platform", "user_id", "order_id", "system_id", "shop_id",
 
     // TikTok Shop TEXT fields
-    "shop_name", "order_status", "order_type", "buyer_uid", "buyer_name","item_cancel_reason", "cancel reason",
+    "shop_name", "order_status", "order_type", "buyer_uid", "buyer_name", "item_cancel_reason", "cancel reason",
     "payment_method", "fulfillment_type", "delivery_type", "delivery_option",
     "shipping_provider", "tracking_number", "warehouse_id", "recipient_name", "recipient_phone",
     "recipient_district", "recipient_city", "recipient_zipcode", "product_names", "sku_names",
@@ -31,20 +31,22 @@ const TYPE_CONFIG = {
     "district", "transaction_types_found", "content_type", "content_id", "commission_model",
     "tier_setting", "creator_username", "campaign_id", "open_collab_id", "target_collab_id"
 
-  ]),
-  FLOAT: new Set([
-    "purchaseROAS", "frequency", "ctr", "spend", "cpc", "cpm", "average_video_play", "total_amount", "total_after_sub_discount",
-    "cost_per_conversion", "total_onsite_shopping_value", "cost", "total_discount", "amount_to_collect", "cod_amount",
-    "cost_per_order", "gross_revenue", "net_cost", "roas_bid", "carrier_cod_amount", "tax_amount", "surcharge_amount",
+  ]),
+  FLOAT: new Set([
+    "purchaseROAS", "frequency", "ctr", "spend", "cpc", "cpm", "average_video_play", "total_amount", "total_after_sub_discount",
+    "cost_per_conversion", "total_onsite_shopping_value", "cost", "total_discount", "amount_to_collect", "cod_amount",
+    "cost_per_order", "gross_revenue", "net_cost", "roas_bid", "carrier_cod_amount", "tax_amount", "surcharge_amount",
     "surcharge_cost", "shipping_fee_customer", "shipping_fee_carrier", "marketplace_fee", "payment_cash", "payment_transfer",
     "payment_card", "payment_momo", "payment_vnpay", "payment_qrpay", "payment_kredivo", "payment_fundiin", "payment_prepaid",
     "payment_points", "exchange_value", "item_quantity", "item_retail_price", "item_cost_price", "item_discount", "item_price_final",
     "item_total_amount", "item_weight",
-    "target_roi_budget", "max_delivery_budget", "daily_budget", "ad_video_view_rate_2s", "ad_video_view_rate_6s", "ad_video_view_rate_p100",
-    "budget_remaining", "lifetime_budget", "roi", "tax_and_fee", "ad_video_view_rate_p25", "ad_video_view_rate_p50", "ad_video_view_rate_p75",
-    "post_video_avg_time_watched", "post_video_view_time", "page_video_view_time", "product_click_rate",
-    "engagement_rate", "conversion_rate", "onsite_shopping_roas", "cost_per_onsite_shopping",
-    "taxAndFeePercent", "costPerNewMessaging", "costLeads", "purchaseValue", "costPurchases", "amount_spent", "balance", "ad_conversion_rate",
+    "target_roi_budget", "max_delivery_budget", "daily_budget", "ad_video_view_rate_2s", "ad_video_view_rate_6s", "ad_video_view_rate_p100",
+    "budget_remaining", "lifetime_budget", "roi", "tax_and_fee", "ad_video_view_rate_p25", "ad_video_view_rate_p50", "ad_video_view_rate_p75",
+    "post_video_avg_time_watched", "post_video_view_time", "page_video_view_time", "product_click_rate",
+    "engagement_rate", "conversion_rate", "onsite_shopping_roas", "cost_per_onsite_shopping",
+    "taxAndFeePercent", "costPerNewMessaging", "costLeads", "purchaseValue", "costPurchases", "amount_spent", "balance", "ad_conversion_rate",
+    "costPerCompletedRegistration", "costPerThruPlay",
+    "costPerUniqueLinkClick", "leadsConversionValue", "costPerLandingPageView", "costPerAddToCart", "costPerCheckoutInitiated", "costPageLikes", "costPageFollows",
 
     // TikTok Shop FLOAT fields
     "sub_total", "order_original_price", "shipping_fee", "original_shipping_fee",
@@ -82,29 +84,31 @@ const TYPE_CONFIG = {
     "seller_discount_subtotal", "platform_discount_subtotal", "tax_rate", "cod_fee", "cod_fee_net_amount",
     "gift_original_price", "gift_net_price", "revenue_settled", "shipping_fee_deduction", "other_fees",
     "price_amount", "commission_rate", "shop_ads_rate", "est_commission_base", "est_paid_shop_ads_com",
-    "est_paid_commission", "est_creator_bonus", "actual_commission_base", "actual_paid_shop_ads_com",
-    "actual_paid_commission", "actual_creator_bonus"
+    "est_paid_commission", "est_creator_bonus", "actual_commission_base", "actual_paid_shop_ads_com", "costPerMessagingConversationStarted",
+    "actual_paid_commission", "actual_creator_bonus", "adset_bid_amount", "inline_link_click_ctr", "inlineLinkClickCtr", "outboundClickCtr"
 
-  ]),
-  DECIMAL: new Set(["value", "totalValue", "tax"]),
-  INTEGER: new Set([
-    "reach", "impressions", "clicks", "conversion", "video_play_actions", "video_watched_2s", "video_watched_6s", "video_views_p25",
-    "orders", "product_impressions", "product_clicks", "video_views_p50", "video_views_p75", "video_views_p100",
-    "page_daily_follows_unique", "page_daily_unfollows_unique", "page_post_engagements",
-    "page_fan_adds", "page_fan_removes", "page_views_total", "page_impressions",
-    "page_impressions_paid", "page_impressions_unique", "page_impressions_paid_unique",
-    "post_impressions", "post_impressions_unique", "post_clicks", "post_impressions_paid",
-    "post_impressions_paid_unique", "post_impressions_organic", "post_impressions_organic_unique",
-    "post_impressions_fan", "post_impressions_fan_unique", "post_reactions_like_total",
-    "post_reactions_love_total", "post_reactions_wow_total", "post_reactions_haha_total",
-    "post_reactions_sorry_total", "post_reactions_anger_total", "post_video_views",
-    "post_video_followers", "post_video_social_actions", "page_video_views",
-    "page_video_views_paid", "page_video_views_organic", "page_video_views_unique",
-    "page_video_complete_views_30s", "page_video_complete_views_30s_unique",
-    "followers_total", "follows_new", "unfollows", "net_follows", "impressions_total", "order_total_quantity",
-    "reach_total", "impressions_paid", "reach_paid", "page_views", "post_reach", 
-    "engagements", "cta_clicks", "video_views", "post_video_views_unique", "profile_visits", "likes", "comments", "shares", "follows", "live_views",
-    "newMessagingConnections", "leads", "websitePurchases", "onFacebookPurchases", "purchases", "purchase", "onsite_shopping", "status_code", "is_received_at_shop", "order_item_count", "row_idx",
+  ]),
+  DECIMAL: new Set(["value", "totalValue", "tax"]),
+  INTEGER: new Set([
+    "reach", "impressions", "clicks", "conversion", "video_play_actions", "video_watched_2s", "video_watched_6s", "video_views_p25",
+    "orders", "product_impressions", "product_clicks", "video_views_p50", "video_views_p75", "video_views_p100",
+    "page_daily_follows_unique", "page_daily_unfollows_unique", "page_post_engagements",
+    "page_fan_adds", "page_fan_removes", "page_views_total", "page_impressions",
+    "page_impressions_paid", "page_impressions_unique", "page_impressions_paid_unique",
+    "post_impressions", "post_impressions_unique", "post_clicks", "post_impressions_paid",
+    "post_impressions_paid_unique", "post_impressions_organic", "post_impressions_organic_unique",
+    "post_impressions_fan", "post_impressions_fan_unique", "post_reactions_like_total",
+    "post_reactions_love_total", "post_reactions_wow_total", "post_reactions_haha_total",
+    "post_reactions_sorry_total", "post_reactions_anger_total", "post_video_views",
+    "post_video_followers", "post_video_social_actions", "page_video_views",
+    "page_video_views_paid", "page_video_views_organic", "page_video_views_unique",
+    "page_video_complete_views_30s", "page_video_complete_views_30s_unique",
+    "followers_total", "follows_new", "unfollows", "net_follows", "impressions_total", "order_total_quantity",
+    "reach_total", "impressions_paid", "reach_paid", "page_views", "post_reach", "messagingConversationsStarted", "newMessagingContacts",
+    "engagements", "cta_clicks", "video_views", "post_video_views_unique", "profile_visits", "likes", "comments", "shares", "follows", "live_views",
+    "newMessagingConnections", "leads", "websitePurchases", "onFacebookPurchases", "purchases", "purchase", "onsite_shopping", "status_code", "is_received_at_shop", "order_item_count", "row_idx",
+    "completedRegistration", "thruPlay", "messagingFirstReply", "costPerMessagingFirstReply", "inlineLinkClicks", "postSaves", "postShares", "photoViews", "postEngagements",
+    "postComments", "linkClicks", "landingPageViews", "addsToCart", "checkoutsInitiated", "pageLikes", "pageFollows", "postReactions", "postEngagement", "inline_link_clicks",
 
     // TikTok Shop INTEGER fields
     "total_items", "quantity", "sku_orders", "units_sold", "buyers",
@@ -114,10 +118,10 @@ const TYPE_CONFIG = {
     "units_sold_shopping_center", "impressions_shopping_center", "page_views_shopping_center",
     "cancellations_returns", "refunded_quantity", "returned_quantity"
 
-  ]),
-  DATE: new Set([
-    "start_time", "stop_time", "created_time", "updated_time", "date_start", "schedule_start_time", "schedule_end_time", "seller_assigned_at", 
-    "date_stop", "bm_created_time", "fetchTimestamp", "date", "stat_time_day", "start_date", "end_date", "created_at", "updated_at", "care_assigned_at", "sent_to_carrier_at",
+  ]),
+  DATE: new Set([
+    "start_time", "stop_time", "created_time", "updated_time", "date_start", "schedule_start_time", "schedule_end_time", "seller_assigned_at",
+    "date_stop", "bm_created_time", "fetchTimestamp", "date", "stat_time_day", "start_date", "end_date", "created_at", "updated_at", "care_assigned_at", "sent_to_carrier_at",
 
     // TikTok Shop DATE fields
     "paid_time", "rts_time", "shipped_time", "delivered_time", "completed_time",
@@ -125,12 +129,12 @@ const TYPE_CONFIG = {
     "cancel_sla_time", "auto_cancel_time", "statement_time", "order_create_time", "order_update_time",
     "transaction_time", "create_time", "delivery_time"
 
-  ]),
-  JSON: new Set([
-    "post_activity_by_action_type", "page_fans_country", "page_fans_city",
-    "page_fan_adds_by_paid_non_paid_unique", "post_video_retention_graph",
-    "post_video_likes_by_reaction_type", "post_reactions_by_type_total"
-  ]),
+  ]),
+  JSON: new Set([
+    "post_activity_by_action_type", "page_fans_country", "page_fans_city",
+    "page_fan_adds_by_paid_non_paid_unique", "post_video_retention_graph",
+    "post_video_likes_by_reaction_type", "post_reactions_by_type_total"
+  ]),
   BOOLEAN: new Set([
     "is_primary_row", "is_locked", "is_received_at_shop", "is_customer_paying_shipping", "is_free_shipping",
     "is_bonus_item", "is_wholesale_item", "is_livestream", "is_live_shopping", "is_social_commerce", "is_exchange_order",
@@ -139,143 +143,223 @@ const TYPE_CONFIG = {
 };
 
 const KEY_MAP = {
-  "New Messaging Connections": "newMessagingConnections",
-  "Cost per New Messaging": "costPerNewMessaging",
-  "Leads": "leads",
-  "Cost Leads": "costLeads",
-  "Purchases": "purchases",
-  "Cost Purchases": "costPurchases",
-  "Purchase Value": "purchaseValue",
-  "Purchase ROAS": "purchaseROAS",
-  "Website Purchases": "websitePurchases",
-  "On-Facebook Purchases": "onFacebookPurchases",
-  "Account ID": "accountId",
-  "Account Name": "accountName",
-  "Event Type": "eventType",
-  "Date Time In Timezone": "dateTimeInTimezone",
-  "Fetch Timestamp": "fetchTimestamp",
-  "Currency": "currency",
-  "Value": "value",
-  "Transaction ID": "transactionId",
-  "Action": "action",
-  "Type": "type",
-  "Tax & Fee %": "taxAndFeePercent",
-  "Total Value": "totalValue",
-  "Billing Hub Link": "billingHubLink",
-  "Download Invoice Link": "downloadInvoiceLink"
+
+  "Video Plays": "videoPlays",
+  "Video Views (3s)": "videoViews3s",
+  "Video Views (30s)": "videoViews30s",
+  "Video Views (25%)": "videoViewsP25",
+  "Video Views (50%)": "videoViewsP50",
+  "Video Views (75%)": "videoViewsP75",
+  "Video Views (95%)": "videoViewsP95",
+  "Video Views (100%)": "videoViewsP100",
+  "Video ThruPlay": "videoThruPlay",
+  "Avg Time Watched": "avgTimeWatched",
+
+  "New Messaging Connections (N)": "messagingFirstReply",
+  "Cost per New Messaging (N)": "costPerMessagingFirstReply",
+  "New Messaging Connections": "newMessagingConnections",
+  "Cost per New Messaging": "costPerNewMessaging",
+  "Leads": "leads",
+  "Cost Leads": "costLeads",
+  "Purchases": "purchases",
+  "Cost Purchases": "costPurchases",
+  "Purchase Value": "purchaseValue",
+  "Purchase ROAS": "purchaseROAS",
+  "Website Purchases": "websitePurchases",
+  "On-Facebook Purchases": "onFacebookPurchases",
+  "Account ID": "accountId",
+  "Account Name": "accountName",
+  "Event Type": "eventType",
+  "Date Time In Timezone": "dateTimeInTimezone",
+  "Fetch Timestamp": "fetchTimestamp",
+  "Currency": "currency",
+  "Value": "value",
+  "Transaction ID": "transactionId",
+  "Action": "action",
+  "Type": "type",
+  "Tax & Fee %": "taxAndFeePercent",
+  "Total Value": "totalValue",
+  "Billing Hub Link": "billingHubLink",
+  "Download Invoice Link": "downloadInvoiceLink",
+  "Hoàn tất đăng ký": "completedRegistration",
+  "Chi phí / Hoàn tất đăng ký": "costPerCompletedRegistration",
+  "ThruPlay": "thruPlay",
+  "Chi phí / ThruPlay": "costPerThruPlay",
+  "Post engagement": "postEngagement",
+  "Post reactions": "postReactions",
+  "Post comments": "postComments",
+  "Link clicks": "linkClicks",
+  "Cost per unique link click": "costPerUniqueLinkClick",
+  "Leads Conversion Value": "leadsConversionValue",
+  "Landing page views": "landingPageViews",
+  "Cost per landing page view": "costPerLandingPageView",
+  "Adds to cart": "addsToCart",
+  "Cost per add to cart": "costPerAddToCart",
+  "Checkouts Initiated": "checkoutsInitiated",
+  "Cost per checkout initiated": "costPerCheckoutInitiated",
+  "Page Likes": "pageLikes",
+  "Cost Page Likes": "costPageLikes",
+  "Page Follows": "pageFollows",
+  "Cost Page Follows": "costPageFollows",
+
+  "cost_per_unique_inline_link_click": "costPerUniqueLinkClick",
+  "inline_link_clicks": "inlineLinkClicks",
+  "inline_link_click_ctr": "inlineLinkClickCtr",
+  "outbound_clicks": "outboundClicks",
+  "outbound_click_ctr": "outboundClickCtr",
+  "Post Saves": "postSaves",
+  "Post Shares": "postShares",
+  "Photo Views": "photoViews",
+  "Messaging conversations started": "messagingConversationsStarted",
+  "Cost per messaging conversation started": "costPerMessagingConversationStarted",
+  "New messaging contacts": "newMessagingContacts",
+  "Post saves": "postSaves",
+  "Post shares": "postShares",
+  "Photo views": "photoViews",
+  "Post engagements": "postEngagements"
 };
 
 const TEMPLATE_MAP = {
-  // --- FAD ---
-  "Campaign Overview Report": {
-    tableName: "fad_campaign_overview_report",
-    conflictTarget: ["account_id", "date_start", "date_stop", "id"], // Columns to delete old rows, ensure data is not duplicated
+  // --- FAD ---
+  "Campaign Overview Report": {
+    tableName: "fad_campaign_overview_report",
+    conflictTarget: ["account_id", "date_start", "date_stop", "id"], // Columns to delete old rows, ensure data is not duplicated
     filter_spend: true, // Specify if this template need to be filtered when spend is null
     insightDateKey: ["date_start", "date_stop"]
-  },
-   "Campaign Performance by Age": {
-     tableName: "fad_campaign_performance_by_age",
-     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "age"],
-      filter_spend: true,
-      insightDateKey: ["date_start", "date_stop"]
-   },
-   "Campaign Performance by Gender": {
-     tableName: "fad_campaign_performance_by_gender",
-     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "gender"],
-      filter_spend: true,
-      insightDateKey: ["date_start", "date_stop"]
-   },
-   "Campaign Performance by Platform": {
-     tableName: "fad_campaign_performance_by_platform",
-     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "publisher_platform", "platform_position"],
-      filter_spend: true,
-      insightDateKey: ["date_start", "date_stop"]
-   },
-    "Campaign Performance by Region": {
-      tableName: "fad_campaign_performance_by_region",
-      conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "region"],
-      filter_spend: true,
-      insightDateKey: ["date_start", "date_stop"]
-  },
-  "Ad Set Performance Report": {
-      tableName: "fad_ad_set_performance_report",
-      conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "id"],
-      filter_spend: true,
-      insightDateKey: ["date_start", "date_stop"]
-  },
- "Ad Performance Report": {
-     tableName: "fad_ad_performance_report",
-     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "adset_id", "id"], 
-      filter_spend: true,
-      insightDateKey: ["date_start", "date_stop"]
- },
- "Account Daily Report": {
-     tableName: "fad_account_daily_report",
-     conflictTarget: ["account_id", "date_start", "date_stop"],
-      filter_spend: true,
-      insightDateKey: ["date_start", "date_stop"]
- },
- "Campaign Daily Report": {
-     tableName: "fad_campaign_daily_report",
-     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id"],
-      filter_spend: true,
-      insightDateKey: ["date_start", "date_stop"]
- },
- "Ad Set Daily Report": {
-     tableName: "fad_ad_set_daily_report",
-     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "id"],
-      filter_spend: true,
-      insightDateKey: ["date_start", "date_stop"]
- },
- "Ad Daily Report": {
-     tableName: "fad_ad_daily_report",
-     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "adset_id", "id"],
-      filter_spend: true,
-      insightDateKey: ["date_start", "date_stop"]
- },
- "Ad Creative Report": {
-    tableName: "fad_ad_creative_report",
-    conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "adset_id", "id"],
-      filter_spend: true,
-      insightDateKey: ["date_start", "date_stop"]
- },
- "BM & Ad Accounts": {
-     tableName: "fad_bm_and_ad_accounts",
-     conflictTarget: ["bm_id", "account_id"], 
- },
- // FBT
- "FB Billing Data": {
-   tableName: "fbt_fb_billing_data",
-   conflictTarget: ["accountId", "transactionId"], 
- },
+  },
+  "Campaign Performance by Age": {
+    tableName: "fad_campaign_performance_by_age",
+    conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "age"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Campaign Performance by Gender": {
+    tableName: "fad_campaign_performance_by_gender",
+    conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "gender"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Campaign Performance by Platform": {
+    tableName: "fad_campaign_performance_by_platform",
+    conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "publisher_platform", "platform_position"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Campaign Performance by Region": {
+    tableName: "fad_campaign_performance_by_region",
+    conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "region"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Ad Set Performance Report": {
+    tableName: "fad_ad_set_performance_report",
+    conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "id"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Ad Performance Report": {
+    tableName: "fad_ad_performance_report",
+    conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "adset_id", "id"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Account Daily Report": {
+    tableName: "fad_account_daily_report",
+    conflictTarget: ["account_id", "date_start", "date_stop"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Campaign Daily Report": {
+    tableName: "fad_campaign_daily_report",
+    conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Ad Set Daily Report": {
+    tableName: "fad_ad_set_daily_report",
+    conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "id"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Ad Daily Report": {
+    tableName: "fad_ad_daily_report",
+    conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "adset_id", "id"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Ad Creative Report": {
+    tableName: "fad_ad_creative_report",
+    conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "adset_id", "id"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Campaign Performance by Hour (Audience Time)": {
+    tableName: "fad_campaign_performance_by_hour",
+    conflictTarget: ["account_id", "campaign_id", "date_start", "date_stop", "hour_of_day"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Campaign Performance by AGE & GENDER": {
+    tableName: "fad_campaign_perf_by_age_gender",
+    conflictTarget: ["account_id", "campaign_id", "date_start", "date_stop", "age", "gender"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "Ad Creative Daily Report": {
+    tableName: "fad_ad_creative_daily_report",
+    conflictTarget: ["account_id", "campaign_id", "adset_id", "id", "date_start", "date_stop"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "AGE & GENDER_DETAILED_REPORT": {
+    tableName: "fad_age_gender_detailed_report",
+    conflictTarget: ["account_id", "campaign_id", "adset_id", "id", "date_start", "date_stop", "age", "gender"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "LOCATION_DETAILED_REPORT": {
+    tableName: "fad_location_detailed_report",
+    conflictTarget: ["account_id", "campaign_id", "adset_id", "id", "date_start", "date_stop", "country", "region"],
+    filter_spend: true,
+    insightDateKey: ["date_start", "date_stop"]
+  },
+  "BM & Ad Accounts": {
+    tableName: "fad_bm_and_ad_accounts",
+    conflictTarget: ["bm_id", "account_id"],
+  },
+  // FBT
+  "FB Billing Data": {
+    tableName: "fbt_fb_billing_data",
+    conflictTarget: ["accountId", "transactionId"],
+  },
 
   // TTA
   "Campaign Performance": {
     tableName: "tta_campaign_performance",
     conflictTarget: ["advertiser_id", "campaign_id", "objective_type", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true 
-  }, 
+    filter_spend: true
+  },
 
   "AdGroup Performance": {
     tableName: "tta_adgroup_performance",
     conflictTarget: ["advertiser_id", "adgroup_id", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true 
+    filter_spend: true
   },
 
   "Ad Performance": {
     tableName: "tta_ad_performance",
     conflictTarget: ["advertiser_id", "campaign_name", "adgroup_name", "ad_id", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true 
+    filter_spend: true
   },
 
   "Creative Performance (Video/Image)": {
     tableName: "tta_creative_performance",
     conflictTarget: ["advertiser_id", "campaign_id", "adgroup_id", "ad_id", "start_date", "end_date"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true 
+    filter_spend: true
   },
 
   "Audience Report: Region by Campaign": {
@@ -283,21 +367,21 @@ const TEMPLATE_MAP = {
     filterNullMetrics: ["province_id"],
     conflictTarget: ["start_date", "end_date", "advertiser_id", "campaign_id", "province_id"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true 
+    filter_spend: true
   },
 
   "Audience Report: Country by Campaign": {
     tableName: "tta_audience_country_report",
     conflictTarget: ["stat_time_day", "advertiser_id", "campaign_id", "start_date", "end_date", "country_code"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true 
+    filter_spend: true
   },
 
   "Audience Report: Age by Campaign": {
     tableName: "tta_audience_age_report",
     conflictTarget: ["stat_time_day", "advertiser_id", "campaign_id", "start_date", "end_date", "age"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true 
+    filter_spend: true
   },
 
   "Audience Report: Gender by Campaign": {
@@ -454,67 +538,67 @@ const TEMPLATE_MAP = {
 };
 
 /**
- * Hàm nội bộ: Chuyển đổi key và chuẩn hóa kiểu dữ liệu cho một dòng.
- */
+ * Hàm nội bộ: Chuyển đổi key và chuẩn hóa kiểu dữ liệu cho một dòng.
+ */
 function _transformAndSanitizeRow(rawRow, index, userId) {
-  const sanitizedRow = {user_id: userId};
-  for (const friendlyKey in rawRow) {
-    if (Object.prototype.hasOwnProperty.call(rawRow, friendlyKey)) {
-      let originalValue = rawRow[friendlyKey];
-      let value = originalValue;
-      const newKey = KEY_MAP[friendlyKey] || friendlyKey;
+  const sanitizedRow = { user_id: userId };
+  for (const friendlyKey in rawRow) {
+    if (Object.prototype.hasOwnProperty.call(rawRow, friendlyKey)) {
+      let originalValue = rawRow[friendlyKey];
+      let value = originalValue;
+      const newKey = KEY_MAP[friendlyKey] || friendlyKey;
 
       if (value === -1 || value === "-1" || value == "") {
         value = null;
       }
 
-      if (value === null || value === undefined) {
-         if (TYPE_CONFIG.FLOAT.has(newKey) || TYPE_CONFIG.INTEGER.has(newKey) || TYPE_CONFIG.DECIMAL.has(newKey)) {
-            value = 0;
-         } else if (TYPE_CONFIG.BOOLEAN.has(newKey)) {
-            if (newKey === "is_primary_row") {value = false; } // Đặc biệt cho trường POSCAKE
-         }
+      if (value === null || value === undefined) {
+        if (TYPE_CONFIG.FLOAT.has(newKey) || TYPE_CONFIG.INTEGER.has(newKey) || TYPE_CONFIG.DECIMAL.has(newKey)) {
+          value = 0;
+        } else if (TYPE_CONFIG.BOOLEAN.has(newKey)) {
+          if (newKey === "is_primary_row") { value = false; } // Đặc biệt cho trường POSCAKE
+        }
         else if (TYPE_CONFIG.TEXT.has(newKey)) {
-            value = "";
-         }
+          value = "";
+        }
         else value = null;
-        sanitizedRow[newKey] = value;
-        continue;
-      }
+        sanitizedRow[newKey] = value;
+        continue;
+      }
 
-      if (TYPE_CONFIG.FLOAT.has(newKey) || TYPE_CONFIG.INTEGER.has(newKey)) {
-         let numericValue = Number(value);
-         if (isNaN(numericValue)) {
-             numericValue = 0;
-         }
-         value = TYPE_CONFIG.INTEGER.has(newKey) ? Math.round(numericValue) : numericValue;
-      }
-      else if (TYPE_CONFIG.DECIMAL.has(newKey)) {
-         if (typeof value !== 'string') {
-           value = String(value);
-         }
-      }
-      else if (TYPE_CONFIG.DATE.has(newKey)) {
-        try {
-          const date = new Date(value);
-          value = isNaN(date.getTime()) ? null : date;
-        } catch (e) { value = null; }
-      }
-      else if (TYPE_CONFIG.JSON.has(newKey)) {
-        if (typeof value === 'string') {
-          try { value = JSON.parse(value); } catch (e) { value = null; }
-        } else if (typeof value !== 'object') { value = null; }
-      }
-      else if (TYPE_CONFIG.TEXT.has(newKey)) {
-        value = String(value);
-      }
+      if (TYPE_CONFIG.FLOAT.has(newKey) || TYPE_CONFIG.INTEGER.has(newKey)) {
+        let numericValue = Number(value);
+        if (isNaN(numericValue)) {
+          numericValue = 0;
+        }
+        value = TYPE_CONFIG.INTEGER.has(newKey) ? Math.round(numericValue) : numericValue;
+      }
+      else if (TYPE_CONFIG.DECIMAL.has(newKey)) {
+        if (typeof value !== 'string') {
+          value = String(value);
+        }
+      }
+      else if (TYPE_CONFIG.DATE.has(newKey)) {
+        try {
+          const date = new Date(value);
+          value = isNaN(date.getTime()) ? null : date;
+        } catch (e) { value = null; }
+      }
+      else if (TYPE_CONFIG.JSON.has(newKey)) {
+        if (typeof value === 'string') {
+          try { value = JSON.parse(value); } catch (e) { value = null; }
+        } else if (typeof value !== 'object') { value = null; }
+      }
+      else if (TYPE_CONFIG.TEXT.has(newKey)) {
+        value = String(value);
+      }
       else if (TYPE_CONFIG.BOOLEAN.has(newKey)) {
         value = Boolean(value);
       }
-      sanitizedRow[newKey] = value;
-    }
-  }
-  return sanitizedRow;
+      sanitizedRow[newKey] = value;
+    }
+  }
+  return sanitizedRow;
 }
 
 export async function writeDataToDatabase(templateName, dataRows, userId, taskId = null) {
@@ -580,10 +664,10 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
     const normalizedRow = {};
     for (const col of finalColumns) {
       if (col === 'pkId') {
-         // [FIX] Tự sinh UUID nếu row chưa có
-         normalizedRow[col] = row[col] || randomUUID(); 
+        // [FIX] Tự sinh UUID nếu row chưa có
+        normalizedRow[col] = row[col] || randomUUID();
       } else {
-         normalizedRow[col] = Object.prototype.hasOwnProperty.call(row, col) ? row[col] : null;
+        normalizedRow[col] = Object.prototype.hasOwnProperty.call(row, col) ? row[col] : null;
       }
     }
     return normalizedRow;
@@ -612,7 +696,7 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
 
         // === 6.A. Xây dựng phần INSERT ===
         const columnsSql = finalColumns.map(col => `"${col}"`).join(", ");
-        
+
         // Tạo placeholders ($1, $2...) và cast kiểu dữ liệu
         const valuePlaceholders = chunk.map((_, rowIndex) =>
           `(${finalColumns.map((col, colIndex) => {
@@ -638,14 +722,14 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
         }));
 
         // === 6.B. Xây dựng phần ON CONFLICT (Upsert Logic) ===
-        
+
         // Xác định các cột Conflict (để đưa vào mệnh đề ON CONFLICT)
         const conflictTargetSql = conflictTarget.map(col => `"${col}"`).join(", ");
 
         // Xác định các cột cần Update (SET ... = EXCLUDED...)
         // Chúng ta update tất cả các cột TRỪ các cột nằm trong conflictTarget (khóa chính)
-        const columnsToUpdate = finalColumns.filter(col => 
-            !conflictTarget.includes(col) && col !== 'updatedAt' && col !== 'createdAt'
+        const columnsToUpdate = finalColumns.filter(col =>
+          !conflictTarget.includes(col) && col !== 'updatedAt' && col !== 'createdAt'
         );
 
         let updateClause = "";
@@ -675,13 +759,13 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
         const resultCount = await tx.$executeRawUnsafe(upsertSql, ...allInsertValues);
 
         totalUpsertedCount += resultCount;
-        
+
         console.log(`   ... Chunk ${index + 1} done. Rows processed: ${resultCount}`);
       }
     },
-    {
-      timeout: 90000 
-    });
+      {
+        timeout: 90000
+      });
 
     console.log(`DB Writer (${templateName}): Transaction successful.`);
     console.log(`   - Total Rows Upserted: ${totalUpsertedCount}`);
@@ -692,7 +776,7 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
     console.error(`DB Writer (${templateName}): Transaction FAILED and was Rolled Back:`, e.message);
     console.error("   - Insert Value count (last chunk):", allInsertValues?.length || "N/A");
     if (e.message && e.message.includes("is of type")) {
-        console.error("   - Potential type mismatch detected by DB.");
+      console.error("   - Potential type mismatch detected by DB.");
     }
     return { success: false, count: 0, error: e.message };
   }
