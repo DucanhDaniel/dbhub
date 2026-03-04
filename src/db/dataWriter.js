@@ -39,7 +39,7 @@ const TYPE_CONFIG = {
     "surcharge_cost", "shipping_fee_customer", "shipping_fee_carrier", "marketplace_fee", "payment_cash", "payment_transfer",
     "payment_card", "payment_momo", "payment_vnpay", "payment_qrpay", "payment_kredivo", "payment_fundiin", "payment_prepaid",
     "payment_points", "exchange_value", "item_quantity", "item_retail_price", "item_cost_price", "item_discount", "item_price_final",
-    "item_total_amount", "item_weight",
+    "item_total_amount", "item_weight", "avgTimeWatched",
     "target_roi_budget", "max_delivery_budget", "daily_budget", "ad_video_view_rate_2s", "ad_video_view_rate_6s", "ad_video_view_rate_p100",
     "budget_remaining", "lifetime_budget", "roi", "tax_and_fee", "ad_video_view_rate_p25", "ad_video_view_rate_p50", "ad_video_view_rate_p75",
     "post_video_avg_time_watched", "post_video_view_time", "page_video_view_time", "product_click_rate",
@@ -109,7 +109,7 @@ const TYPE_CONFIG = {
     "newMessagingConnections", "leads", "websitePurchases", "onFacebookPurchases", "purchases", "purchase", "onsite_shopping", "status_code", "is_received_at_shop", "order_item_count", "row_idx",
     "completedRegistration", "thruPlay", "messagingFirstReply", "costPerMessagingFirstReply", "inlineLinkClicks", "postSaves", "postShares", "photoViews", "postEngagements",
     "postComments", "linkClicks", "landingPageViews", "addsToCart", "checkoutsInitiated", "pageLikes", "pageFollows", "postReactions", "postEngagement", "inline_link_clicks",
-
+    "videoViews3s", "videoViews30s", "videoViewsP25", "videoViewsP50", "videoViewsP75", "videoViewsP95", "videoViewsP100", "videoThruPlay", "videoPlays",
     // TikTok Shop INTEGER fields
     "total_items", "quantity", "sku_orders", "units_sold", "buyers",
     "cancellations_and_returns", "product_page_views", "avg_product_page_visitors",

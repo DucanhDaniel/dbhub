@@ -15,7 +15,7 @@ configDotenv();
 class FacebookAdsBaseReporter {
     // Constants
     static API_VERSION = 'v24.0';
-    static BATCH_API_URL = process.env.FACEBOOK_BATCH_API_URL || 'http://facebook_batch_request_server:8010/batch'; // FastAPI endpoint
+    static BATCH_API_URL = process.env.BATCH_SERVER_URL || 'http://facebook_batch_request_server:8010/batch'; // FastAPI endpoint
 
     static MAX_BACKOFF_SECONDS = 360; // 6 phút
     static DEFAULT_BATCH_SIZE = 20;
