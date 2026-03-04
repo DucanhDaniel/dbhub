@@ -44,7 +44,7 @@ jobs:
           echo "TIKTOK_SHOP_EXAMPLE_REFRESH_TOKEN=${{ secrets.TIKTOK_SHOP_EXAMPLE_REFRESH_TOKEN }}" >> .env
           
 
-          echo "BATCH_SERVER_URL=http://facebook_batch_request_server:8010" >> .env
+          echo "BATCH_SERVER_URL=http://facebook_batch_request_server:8010/batch" >> .env
 
           echo "ACCESS_TOKEN_EXPIRATION=15m" >> .env
           echo "REFRESH_TOKEN_EXPIRATION=7d" >> .env
