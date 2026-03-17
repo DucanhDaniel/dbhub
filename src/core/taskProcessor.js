@@ -7,7 +7,6 @@ import { userPropertiesService } from '../services/user/properties.js';
 
 import { sendEmail } from '../services/emailer/emailer.service.js'
 
-import { processFacebookJob } from '../services/facebook/index.js';
 import { processFacebookV2Job } from '../services/facebook_v2/index.js';
 import { processTiktokJob } from '../services/tiktok/index.js';
 import { processPoscakeJob } from '../services/pancake/index.js';

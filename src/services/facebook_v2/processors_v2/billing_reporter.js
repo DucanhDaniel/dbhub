@@ -1,6 +1,6 @@
-import { fetchAllPagesWithCursor } from '../api.js';
+import { fetchAllPagesWithCursor } from '../helper.js';
 import { FACEBOOK_API_VERSION, CURRENCY_OFFSETS } from '../constants.js';
-import prisma from '../../../db/client.js'; 
+import prisma from '../../../db/client.js';
 
 /**
  * Fetches billing activities for a single account.
@@ -16,7 +16,7 @@ async function fetchBillingForAccount(account, startDate, endDate, accessToken) 
     fields: "event_type,extra_data,date_time_in_timezone",
     since: fetchSince,
     until: fetchUntil,
-    limit: 750, 
+    limit: 750,
   };
 
   const activities = await fetchAllPagesWithCursor(
@@ -40,19 +40,19 @@ async function fetchBillingForAccount(account, startDate, endDate, accessToken) 
         if (
           typeof value === "number" &&
           currency &&
-          !CURRENCY_OFFSETS[currency.toUpperCase()] === 1 
+          !CURRENCY_OFFSETS[currency.toUpperCase()] === 1
         ) {
           value /= 100;
         }
         parsedExtraData.new_value = value;
       }
-    } catch (e) {}
+    } catch (e) { }
 
     allRowsToAdd.push({
       account_id: account.id,
       account_name: account.name,
       event_type: activity.event_type,
-      date_time_in_timezone: activity.date_time_in_timezone, 
+      date_time_in_timezone: activity.date_time_in_timezone,
       fetch_timestamp: new Date(),
       extra_data_parsed: parsedExtraData,
     });
@@ -61,10 +61,6 @@ async function fetchBillingForAccount(account, startDate, endDate, accessToken) 
 }
 
 /**
- * Processes the FB Billing Data report.
- * Replaces _processBillingReport from GAS.
- * This version reads account info (BM ID, Tax) from the database instead of a sheet.
- *
  * @param {object} options - The task options.
  * @param {string} accessToken - The Facebook Access Token.
  * @returns {Promise<object>} - An object { status, data, newRows }.
@@ -80,10 +76,10 @@ export async function processBillingReport(options, accessToken, task_logger) {
       select: {
         account_id: true,
         bm_id: true,
-        tax_and_fee: true, 
+        tax_and_fee: true,
       }
     });
-    
+
     accountsData.forEach(acc => {
       accountInfoMap.set(acc.account_id, {
         bmId: acc.bm_id,
@@ -100,7 +96,7 @@ export async function processBillingReport(options, accessToken, task_logger) {
   for (const account of accountsToProcess) {
     const accountRows = await fetchBillingForAccount(account, startDate, endDate, accessToken);
     allRawRows = allRawRows.concat(accountRows);
-    await new Promise(resolve => setTimeout(resolve, 300)); 
+    await new Promise(resolve => setTimeout(resolve, 300));
   }
 
   if (allRawRows.length === 0) {
@@ -111,7 +107,7 @@ export async function processBillingReport(options, accessToken, task_logger) {
   const processedData = allRawRows.map((row) => {
     const accountInfo = accountInfoMap.get(row.account_id) || { taxFee: 0, bmId: "" };
     const taxFeePercent = accountInfo.taxFee;
-    
+
     const parsedData = row.extra_data_parsed;
     const valueRaw = parsedData.new_value;
     const value = typeof valueRaw === "number" ? valueRaw : null;
@@ -120,7 +116,7 @@ export async function processBillingReport(options, accessToken, task_logger) {
 
     const transactionId = parsedData.transaction_id || "";
     const cleanAccountId = row.account_id.replace("act_", "");
-    
+
     // Create links
     const billingHubLink =
       transactionId && accountInfo.bmId
@@ -141,7 +137,7 @@ export async function processBillingReport(options, accessToken, task_logger) {
       "Transaction ID": transactionId,
       "Action": parsedData.action || "",
       "Type": parsedData.type || "",
-      "Tax & Fee %": taxFeePercent, 
+      "Tax & Fee %": taxFeePercent,
       "Total Value": totalValue,
       "Billing Hub Link": billingHubLink,
       "Download Invoice Link": downloadInvoiceLink,
@@ -149,9 +145,9 @@ export async function processBillingReport(options, accessToken, task_logger) {
   });
 
   task_logger.info(`Billing Report finished. Total rows: ${processedData.length}`);
-  return { 
-    status: "SUCCESS", 
-    data: processedData, 
-    newRows: processedData.length 
+  return {
+    status: "SUCCESS",
+    data: processedData,
+    newRows: processedData.length
   };
 }

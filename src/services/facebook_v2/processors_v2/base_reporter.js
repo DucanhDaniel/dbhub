@@ -1,12 +1,12 @@
 /**
  * Facebook Batch Reporter - Base Class
- * Xử lý batch requests đến Facebook Graph API với rate limit backoff thông minh
  */
 
 import axios from 'axios';
 import { EnhancedBackoffHandler } from './err_handler/backoff_handler.js';
 import { CONVERSION_METRICS_MAP, EFFECTIVE_STATUS_FILTERS, FACEBOOK_REPORT_TEMPLATES_STRUCTURE } from '../constants.js';
 import { configDotenv } from 'dotenv';
+import { sendBatchRequest } from '../batch_sender.js';
 configDotenv();
 /**
  * Base class cho việc lấy dữ liệu từ Facebook Graph API sử dụng batch requests.
@@ -15,7 +15,6 @@ configDotenv();
 class FacebookAdsBaseReporter {
     // Constants
     static API_VERSION = 'v24.0';
-    static BATCH_API_URL = process.env.BATCH_SERVER_URL || 'http://facebook_batch_request_server:8010/batch'; // FastAPI endpoint
 
     static MAX_BACKOFF_SECONDS = 360; // 6 phút
     static DEFAULT_BATCH_SIZE = 20;
@@ -29,20 +28,17 @@ class FacebookAdsBaseReporter {
      * 
      * @param {string} accessToken - Facebook access token
      * @param {string} apiVersion - Facebook API version (default: v24.0)
-     * @param {string} batchApiUrl - URL của FastAPI batch endpoint
      * @param {string} email - Email để tracking (optional)
      * @param {Function} task_logger - Callback function để report progress (optional)
      */
     constructor({
         accessToken,
         apiVersion = FacebookAdsBaseReporter.API_VERSION,
-        batchApiUrl = FacebookAdsBaseReporter.BATCH_API_URL,
         email = null,
         task_logger = null,
     }) {
         this.accessToken = accessToken;
         this.apiVersion = apiVersion;
-        this.batchApiUrl = batchApiUrl;
         this.email = email || 'unknown@example.com';
         this.task_logger = task_logger;
 
@@ -171,18 +167,9 @@ class FacebookAdsBaseReporter {
             requestId = `req_${Date.now()}`;
         }
 
-        const payload = {
-            access_token: this.accessToken,
-            relative_urls: relativeUrls,
-            email: this.email
-        };
-
         try {
-            const response = await axios.post(this.batchApiUrl, payload, {
-                timeout: 180000 // 3 minutes
-            });
+            const data = await sendBatchRequest(relativeUrls, this.accessToken, this.apiVersion, 180);
 
-            const data = response.data;
             this.batchCount += 1;
             this.requestCount += relativeUrls.length;
 
