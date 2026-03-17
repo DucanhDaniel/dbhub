@@ -3,6 +3,8 @@ import { FacebookDailyReporter } from './processors_v2/daily_reporter.js';
 import { FacebookBreakdownReporter } from './processors_v2/breakdown_reporter.js';
 import { FacebookGenericReporter } from './processors_v2/generic_reporter.js';
 import { writeDataToDatabase } from '../../db/dataWriter.js';
+
+import { processBillingReport } from './processors_v2/billing_reporter.js';
 import fs from 'fs';
 import path from 'path';
 
@@ -119,6 +121,10 @@ export async function processFacebookV2Job(options, accessToken, userId, task_lo
             };
             break;
         }
+
+        case "FBT_BILLING":
+            processorResult = await processBillingReport(options, accessToken, task_logger);
+            break;
 
         default:
             throw new Error(`[facebook_v2] Loại template không được hỗ trợ: "${templateConfig.type}"`);
