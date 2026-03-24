@@ -1,0 +1,22 @@
+name: Test TikTok Shop Module
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'src/services/tiktokshop/**'
+      - 'test/services/tiktokshop/**'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'src/services/tiktokshop/**'
+  workflow_dispatch:
+
+jobs:
+  run-test:
+    uses: ./.github/workflows/initialize_environment.yml
+    with:
+      module_name: "TikTok Shop"
+      test_path: "test/services/tiktokshop"
+    secrets: inherit

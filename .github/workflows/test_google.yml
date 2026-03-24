@@ -1,0 +1,22 @@
+name: Test Google Ads Module
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'src/services/google/**'
+      - 'test/services/google/**'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'src/services/google/**'
+  workflow_dispatch:
+
+jobs:
+  run-test:
+    uses: ./.github/workflows/initialize_environment.yml
+    with:
+      module_name: "Google Ads"
+      test_path: "test/services/google"
+    secrets: inherit

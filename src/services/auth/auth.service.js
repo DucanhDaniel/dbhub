@@ -9,7 +9,7 @@ const ACCESS_SECRET = process.env.ACCESS_TOKEN_SECRET;
 const ACCESS_EXP = process.env.ACCESS_TOKEN_EXPIRATION;
 const REFRESH_EXP_DAYS = parseInt(process.env.REFRESH_TOKEN_EXPIRATION_DAYS);
 const LICENSE_CHECK_URL = "https://script.google.com/macros/s/AKfycbxtv9lizmKlLAB-vq9yvzGm9rM7FdKNl3k5xPbgp9ua1tsGKzYh87LLZMDLnMESHUxOGw/exec";
-const LICENSE_API_KEY = "1TPy0FvdftgKNqG1bxNfxoZLv7ZJAx-ZRdMJRYMK3_zE";
+const LICENSE_API_KEY = process.env.LICENSE_API_KEY;
 
 /**
  * Băm mật khẩu

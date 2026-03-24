@@ -1,4 +1,6 @@
-import 'dotenv/config'; 
+import dotenv from 'dotenv';
+dotenv.config(); // Loads .env
+dotenv.config({ path: '.env.tokens', override: true }); // Loads .env.tokens and overrides if exists
 import logger from './utils/logger.js';
 import { createApiServer } from './api/server.js';
 import { initializeWorker } from './core/jobQueue.js';

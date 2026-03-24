@@ -3,4 +3,5 @@ export default {
   testMatch: ['**/*.test.js'],
   verbose: true,
   clearMocks: true,
+  setupFiles: ['./test/setup.js'],
 };

@@ -229,7 +229,7 @@ describe('TikTokShop Module E2E Test Suite', () => {
     }
 
     await prisma.$disconnect();
-  });
+  }, 30000);
 
   // Jest sẽ lặp qua mảng TIKTOKSHOP_TEST_CASES và chạy test cho từng item
   test.each(TIKTOKSHOP_TEST_CASES)('Should process report: $name', async (testCase) => {

@@ -9,6 +9,7 @@ import { initializeWorker, taskQueue, taskWorker } from '../../../src/core/jobQu
 const app = createApiServer();
 let token;
 let createdScheduleId; // Biến để lưu ID dùng chung giữa các test case
+let userId; // Thêm khai báo userId ở đây
 
 // Dữ liệu mẫu để test
 const mockScheduleData = {
@@ -79,7 +80,7 @@ describe('Schedule API E2E Flow', () => {
         }
     
         await prisma.$disconnect();
-    });
+    }, 30000);
 
     // --- BƯỚC 1: TẠO MỚI (POST) ---
     test('POST /api/v1/schedules - Should create a new schedule', async () => {

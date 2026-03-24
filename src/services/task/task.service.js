@@ -5,6 +5,7 @@ import { taskSignal } from '../../utils/taskSignal.js';
 import { taskQueue } from '../../core/jobQueue.js';
 import { userPropertiesService } from '../user/properties.js';
 import { refreshTiktokShopToken } from '../tiktokshop/api.js';
+import { refreshGoogleToken } from '../google/api.js';
 
 const CURRENT_TASK_PROPERTY = "TASK_MANAGER_CURRENT_TASK";
 
@@ -13,10 +14,10 @@ async function getTaskHistory(userId) {
   try {
     // 1. Query từ bảng TaskMetric
     const metrics = await prisma.taskMetric.findMany({
-      where: { 
-        userId: userId 
+      where: {
+        userId: userId
       },
-      orderBy: { 
+      orderBy: {
         createdAt: 'desc' // Lấy mới nhất trước
       },
       take: 20 // Giới hạn 20 task gần nhất 
@@ -25,7 +26,7 @@ async function getTaskHistory(userId) {
     // 2. Map dữ liệu DB sang format JSON cũ để Frontend hiểu
     const history = metrics.map(metric => {
       let message = "";
-      
+
       if (metric.status === 'COMPLETED') {
         message = `Hoàn tất! (Tổng cộng ${metric.rowsWritten} dòng mới)`;
       } else if (metric.status === 'QUEUED') {
@@ -35,7 +36,7 @@ async function getTaskHistory(userId) {
       } else if (metric.status === 'CANCELLED') {
         message = "Task đã bị dừng bởi người dùng";
       } else if (metric.status === 'FAILED') {
-        message = "Thất bại"; 
+        message = "Thất bại";
       } else {
         message = metric.status;
       }
@@ -43,7 +44,7 @@ async function getTaskHistory(userId) {
       return {
         status: metric.status,
         taskId: metric.taskId,
-        message: message, 
+        message: message,
         timestamp: metric.createdAt.toISOString(), // Chuyển Date object sang chuỗi ISO
         description: metric.description || metric.taskType, // Fallback nếu description null
         runType: metric.runType || "MANUAL"
@@ -70,8 +71,8 @@ export async function deleteTaskHistory(userId) {
 
     // 3. Trả về kết quả
     if (result.count === 0) {
-        logger.info(`User ${userId} yêu cầu xóa history nhưng không tìm thấy bản ghi nào.`);
-        return "Lịch sử đã trống.";
+      logger.info(`User ${userId} yêu cầu xóa history nhưng không tìm thấy bản ghi nào.`);
+      return "Lịch sử đã trống.";
     }
 
     logger.info(`Đã xóa vĩnh viễn ${result.count} dòng lịch sử task cho user ${userId}`);
@@ -85,9 +86,9 @@ export async function deleteTaskHistory(userId) {
 
 async function initiateTask(userId, taskData) {
   const { taskType, params, description, runType, scheduleId, sendEmail } = taskData;
-  
+
   // 1. Tạo Task ID và đối tượng Task mới
-  const taskId = randomUUID(); 
+  const taskId = randomUUID();
   const createdAt = new Date().toISOString();
 
   const newTask = {
@@ -108,7 +109,7 @@ async function initiateTask(userId, taskData) {
     chunks: [],
     tempData: [],
     nextChunkIndex: 0,
-    
+
     scheduleId: scheduleId || null,
   };
 
@@ -121,7 +122,7 @@ async function initiateTask(userId, taskData) {
       description: description || "",
       runType: runType || "MANUAL",
       scheduleId: scheduleId || null,
-      
+
       // Lưu toàn bộ config đầu vào vào cột JSONB mới
       inputParams: {
         ...params,
@@ -147,16 +148,16 @@ async function executeTaskSchedule(userId, task) {
   const currentSettings = user?.settings || {};
 
   // Lấy taskId từ chính task object
-  const taskId = task.taskId; 
+  const taskId = task.taskId;
 
   if (task.status !== "QUEUED") {
-     throw new Error(`Task ${taskId} đã ở trạng thái ${task.status}, không thể thực thi.`);
+    throw new Error(`Task ${taskId} đã ở trạng thái ${task.status}, không thể thực thi.`);
   }
 
   let accessToken, refreshToken;
   if (task.taskType.startsWith("FACEBOOK")) {
-    accessToken = currentSettings["FACEBOOK_ACCESS_TOKEN"]; 
-  } 
+    accessToken = currentSettings["FACEBOOK_ACCESS_TOKEN"];
+  }
   else if (task.taskType.startsWith("TIKTOKSHOP")) {
     refreshToken = currentSettings["TIKTOKSHOP_REFRESH_TOKEN"];
 
@@ -181,13 +182,39 @@ async function executeTaskSchedule(userId, task) {
       throw new Error(`Không thể refresh TikTokShop token: ${refreshError.message}`);
     }
 
-  } 
+  }
+
+  else if (task.taskType.startsWith("GOOGLE_")) {
+    refreshToken = currentSettings["GOOGLE_REFRESH_TOKEN"];
+
+    if (!refreshToken) {
+      throw new Error("Không tìm thấy Refresh Token cho Google Ads");
+    }
+
+    // Refresh token ngay khi lấy thông tin
+    try {
+      const newTokenData = await refreshGoogleToken(refreshToken);
+      accessToken = newTokenData.access_token;
+
+      // Lưu token mới vào user properties
+      await userPropertiesService.updateUserSettings(userId, {
+        GOOGLE_ACCESS_TOKEN: newTokenData.access_token,
+        GOOGLE_REFRESH_TOKEN: newTokenData.refresh_token
+      });
+
+      logger.info(`Đã refresh Google Ads token cho user ${userId}`);
+    } catch (refreshError) {
+      logger.error(`Lỗi refresh Google Ads token: ${refreshError.message}`);
+      throw new Error(`Không thể refresh Google Ads token: ${refreshError.message}`);
+    }
+
+  }
   else if (task.taskType.startsWith("TIKTOK")) {
-    accessToken = currentSettings["TIKTOK_ACCESS_TOKEN"]; 
+    accessToken = currentSettings["TIKTOK_ACCESS_TOKEN"];
   } else if (task.taskType.startsWith("POSCAKE")) {
     accessToken = currentSettings["POSCAKE_ACCESS_TOKEN"];
-  } 
-  
+  }
+
   if (!accessToken) {
     throw new Error(`Không tìm thấy Access Token cho ${task.taskType}`);
   }
@@ -205,14 +232,14 @@ async function executeTaskSchedule(userId, task) {
     }, {
       jobId: taskId
     });
-    
+
     logger.info(`Đã thêm task ${task.taskId} vào hàng đợi.`);
     return task; // Trả về task (đã cập nhật status)
 
   } catch (queueError) {
-     logger.error(`Lỗi khi thêm task vào hàng đợi: ${queueError.message}`);
-     // (Bạn có thể implement logic để rollback status task về 'QUEUED' ở đây)
-     throw new Error("Lỗi hệ thống khi xếp hàng tác vụ.");
+    logger.error(`Lỗi khi thêm task vào hàng đợi: ${queueError.message}`);
+    // (Bạn có thể implement logic để rollback status task về 'QUEUED' ở đây)
+    throw new Error("Lỗi hệ thống khi xếp hàng tác vụ.");
   }
 }
 
@@ -231,17 +258,17 @@ async function executeTask(userId) {
   if (!task) {
     throw new Error("Không có task nào đang chờ (CURRENT_TASK is null).");
   }
-  
+
   // Lấy taskId từ chính task object
-  const taskId = task.taskId; 
+  const taskId = task.taskId;
 
   if (task.status !== "QUEUED") {
-     throw new Error(`Task ${taskId} đã ở trạng thái ${task.status}, không thể thực thi.`);
+    throw new Error(`Task ${taskId} đã ở trạng thái ${task.status}, không thể thực thi.`);
   }
 
   let accessToken, refreshToken;
   if (task.taskType.startsWith("FACEBOOK")) {
-    accessToken = currentSettings["FACEBOOK_ACCESS_TOKEN"]; 
+    accessToken = currentSettings["FACEBOOK_ACCESS_TOKEN"];
   } else if (task.taskType.startsWith("TIKTOKSHOP")) {
     refreshToken = currentSettings["TIKTOKSHOP_REFRESH_TOKEN"];
 
@@ -267,11 +294,34 @@ async function executeTask(userId) {
     }
 
   } else if (task.taskType.startsWith("TIKTOK")) {
-    accessToken = currentSettings["TIKTOK_ACCESS_TOKEN"]; 
+    accessToken = currentSettings["TIKTOK_ACCESS_TOKEN"];
   } else if (task.taskType.startsWith("POSCAKE")) {
     accessToken = currentSettings["POSCAKE_ACCESS_TOKEN"];
+  } else if (task.taskType.startsWith("GOOGLE_")) {
+    refreshToken = currentSettings["GOOGLE_REFRESH_TOKEN"];
+
+    if (!refreshToken) {
+      throw new Error("Không tìm thấy Refresh Token cho Google Ads");
+    }
+
+    // Refresh token ngay khi lấy thông tin
+    try {
+      const newTokenData = await refreshGoogleToken(refreshToken);
+      accessToken = newTokenData.access_token;
+
+      // Lưu token mới vào user properties
+      await userPropertiesService.updateUserSettings(userId, {
+        GOOGLE_ACCESS_TOKEN: newTokenData.access_token,
+        GOOGLE_REFRESH_TOKEN: newTokenData.refresh_token
+      });
+
+      logger.info(`Đã refresh Google Ads token cho user ${userId}`);
+    } catch (refreshError) {
+      logger.error(`Lỗi refresh Google Ads token: ${refreshError.message}`);
+      throw new Error(`Không thể refresh Google Ads token: ${refreshError.message}`);
+    }
   }
-  
+
   if (!accessToken) {
     throw new Error(`Không tìm thấy Access Token cho ${task.taskType}`);
   }
@@ -292,14 +342,14 @@ async function executeTask(userId) {
     }, {
       jobId: taskId
     });
-    
+
     logger.info(`Đã thêm task ${task.taskId} vào hàng đợi.`);
     return task; // Trả về task (đã cập nhật status)
 
   } catch (queueError) {
-     logger.error(`Lỗi khi thêm task vào hàng đợi: ${queueError.message}`);
-     // (Bạn có thể implement logic để rollback status task về 'QUEUED' ở đây)
-     throw new Error("Lỗi hệ thống khi xếp hàng tác vụ.");
+    logger.error(`Lỗi khi thêm task vào hàng đợi: ${queueError.message}`);
+    // (Bạn có thể implement logic để rollback status task về 'QUEUED' ở đây)
+    throw new Error("Lỗi hệ thống khi xếp hàng tác vụ.");
   }
 }
 
@@ -308,7 +358,7 @@ export async function getTaskParams(userId, taskId) {
   // 1. Tìm task trong bảng TaskMetric
   const task = await prisma.taskMetric.findUnique({
     where: { taskId: taskId },
-    select: { 
+    select: {
       inputParams: true, // Lấy cột JSON params
       userId: true       // Lấy userId để check quyền sở hữu
     }
@@ -350,7 +400,7 @@ export async function getTaskStatus(userId, taskId) {
   let displayMessage = lastLog ? lastLog.message : "Đang chờ xử lý...";
 
   if (task.status === 'COMPLETED') {
-      displayMessage = `Hoàn tất! (Tổng cộng ${task.rowsWritten} dòng mới)`;
+    displayMessage = `Hoàn tất! (Tổng cộng ${task.rowsWritten} dòng mới)`;
   }
 
   // 4. Trả về đúng format cũ để Frontend không bị lỗi
@@ -367,21 +417,21 @@ export async function getTaskStatus(userId, taskId) {
 }
 
 async function stopTask(taskId) {
-    // 1. Kiểm tra xem job có tồn tại trong queue không (Optional - để báo lỗi 404 cho chuẩn)
-    const job = await taskQueue.getJob(taskId); // Lưu ý: taskId phải khớp jobId như đã bàn ở bài trước
-    
-    if (!job) {
-        throw new Error('Job not found');
-    }
+  // 1. Kiểm tra xem job có tồn tại trong queue không (Optional - để báo lỗi 404 cho chuẩn)
+  const job = await taskQueue.getJob(taskId); // Lưu ý: taskId phải khớp jobId như đã bàn ở bài trước
 
-    // 2. Cắm cờ dừng vào Redis
-    await taskSignal.setStopSignal(taskId);
-    
-    // (Optional) Vẫn có thể gọi job.discard() nếu muốn BullMQ biết, 
-    // nhưng không bắt buộc vì Worker sẽ tự throw lỗi.
-    try { await job.discard(); } catch (e) {}
+  if (!job) {
+    throw new Error('Job not found');
+  }
 
-    return { message: 'Signal sent successfully' };
+  // 2. Cắm cờ dừng vào Redis
+  await taskSignal.setStopSignal(taskId);
+
+  // (Optional) Vẫn có thể gọi job.discard() nếu muốn BullMQ biết, 
+  // nhưng không bắt buộc vì Worker sẽ tự throw lỗi.
+  try { await job.discard(); } catch (e) { }
+
+  return { message: 'Signal sent successfully' };
 }
 
 // Export service

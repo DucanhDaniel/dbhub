@@ -2980,3 +2980,592 @@ model TTS_AffiliateOrder {
   @@map("tts_affiliate_order")
 }
 
+// ===============================================
+// (GGA) Google Ads Data
+// ===============================================
+
+// Báo cáo hiệu suất chiến dịch (Campaign Performance Report)
+model GGA_CampaignPerformanceReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+  
+  // 2. Trạng thái & Phân loại
+  campaign_status          String?
+  advertising_channel_type String?
+  bidding_strategy_type    String?
+  ad_network_type          String?
+  device                   String?
+
+  // 3. Thời gian
+  start_date               DateTime?
+  end_date                 DateTime?
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất
+  currency_code            String?
+  budget                   Float?
+  cost                     Float?
+  impressions              Int?
+  clicks                   Int?
+  ctr                      Float?
+  average_cpc              Float?
+  optimization_score       String?
+
+  // 5. Chỉ số Chuyển đổi (Conversion)
+  conversions              Float?
+  conversions_value        Float?
+  all_conversions          Float?
+  all_conversions_value    Float?
+  cost_per_conversion      Float?
+  value_per_conversion     Float?
+
+  @@unique([user_id, account_id, campaign_id, date, device, ad_network_type])
+  @@index([user_id])
+  @@map("gga_campaign_performance_report")
+}
+
+// Báo cáo Loại nhấp chuột chiến dịch (Campaign Click Type Report)
+model GGA_CampaignClickTypeReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông định danh
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+  
+  // 2. Trạng thái & Phân loại
+  campaign_status          String?
+  click_type               String?
+  device                   String?
+  ad_network_type          String?
+
+  // 3. Thời gian
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất
+  cost                     Float?
+  impressions              Int?
+  clicks                   Int?
+  ctr                      Float?
+
+  // 5. Chỉ số Chuyển đổi (Conversion)
+  conversions              Float?
+  all_conversions          Float?
+
+  @@unique([user_id, account_id, campaign_id, date, click_type, device, ad_network_type])
+  @@index([user_id])
+  @@map("gga_campaign_click_type_report")
+}
+
+// Báo cáo thành phần quảng cáo (Ad Asset Report)
+model GGA_AdAssetReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  ad_id                    String?
+  asset_id                 String?
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  adgroup_id               String?
+  adgroup_name             String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Thông tin Thành phần (Asset)
+  asset_name               String? @db.Text()
+  asset_type               String?
+  asset_text               String? @db.Text()
+  image_url                String? @db.Text()
+  asset_performance        String?
+
+  // 3. Thời gian
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất
+  cost                     Float?
+  impressions              Int?
+  clicks                   Int?
+  ctr                      Float?
+
+  // 5. Chỉ số Chuyển đổi
+  all_conversions          Float?
+
+  @@unique([user_id, account_id, campaign_id, adgroup_id, ad_id, asset_id, date])
+  @@index([user_id])
+  @@map("gga_ad_asset_report")
+}
+
+// Báo cáo tỷ lệ hiển thị nhóm quảng cáo (Ad Group Impression Share)
+model GGA_AdGroupImpressionShare {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  adgroup_id               String?
+  adgroup_name             String? @db.Text()
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Thời gian
+  date                     DateTime?
+
+  // 3. Chỉ số Hiệu suất & Chi phí
+  impressions              Int?
+  clicks                   Int?
+  cost                     Float?
+
+  // 4. Chỉ số Tỷ lệ hiển thị (Impression Share)
+  search_impression_share           Float?
+  search_rank_lost_impression_share Float?
+
+  @@unique([user_id, account_id, campaign_id, adgroup_id, date])
+  @@index([user_id])
+  @@map("gga_ad_group_impression_share")
+}
+
+// Báo cáo hiệu suất nhóm quảng cáo (Ad Group Performance Report)
+model GGA_AdGroupPerformanceReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  adgroup_id               String?
+  adgroup_name             String? @db.Text()
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Trạng thái & Phân loại
+  adgroup_status           String?
+  device                   String?
+  ad_network_type          String?
+  currency_code            String?
+
+  // 3. Thời gian
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất & Chi phí
+  impressions              Int?
+  clicks                   Int?
+  ctr                      Float?
+  cost                     Float?
+  average_cpc              Float?
+
+  // 5. Chỉ số Chuyển đổi (Conversion)
+  conversions              Float?
+  conversions_rate         Float?
+  all_conversions          Float?
+  cost_per_conversion      Float?
+
+  @@unique([user_id, account_id, campaign_id, adgroup_id, date, device, ad_network_type])
+  @@index([user_id])
+  @@map("gga_ad_group_performance_report")
+}
+
+// Báo cáo hiệu suất quảng cáo (Ad Performance Report)
+model GGA_AdPerformanceReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  ad_id                    String?
+  ad_name                  String? @db.Text()
+  adgroup_id               String?
+  adgroup_name             String? @db.Text()
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Trạng thái & Phân loại
+  ad_status                String?
+  device                   String?
+  ad_network_type          String?
+
+  // 3. Thời gian
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất & Chi phí
+  impressions              Int?
+  clicks                   Int?
+  ctr                      Float?
+  cost                     Float?
+  average_cpc              Float?
+
+  // 5. Chỉ số Chuyển đổi (Conversion)
+  conversions              Float?
+  conversions_rate         Float?
+  cost_per_conversion      Float?
+
+  @@unique([user_id, account_id, campaign_id, adgroup_id, ad_id, date, device, ad_network_type])
+  @@index([user_id])
+  @@map("gga_ad_performance_report")
+}
+
+// Báo cáo theo độ tuổi (Age Report)
+model GGA_AgeReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  adgroup_id               String?
+  adgroup_name             String? @db.Text()
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Phân loại (Breakdown)
+  age_range                String?
+  device                   String?
+
+  // 3. Thời gian
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất & Chi phí
+  impressions              Int?
+  clicks                   Int?
+  ctr                      Float?
+  cost                     Float?
+  average_cpc              Float?
+
+  // 5. Chỉ số Chuyển đổi (Conversion)
+  conversions              Float?
+  all_conversions          Float?
+  cost_per_conversion      Float?
+
+  @@unique([user_id, account_id, campaign_id, adgroup_id, date, device, age_range])
+  @@index([user_id])
+  @@map("gga_age_report")
+}
+
+// Báo cáo tỷ lệ chuyển đổi chiến dịch (Campaign Conversion Rate)
+model GGA_CampaignConversionRate {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Trạng thái & Phân loại
+  campaign_status          String?
+  device                   String?
+
+  // 3. Thời gian
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất & Chi phí
+  clicks                   Int?
+
+  // 5. Chỉ số Chuyển đổi (Conversion)
+  conversions              Float?
+  conversions_rate         Float?
+  all_conversions          Float?
+  all_conversions_rate     Float?
+  cost_per_conversion      Float?
+
+  @@unique([user_id, account_id, campaign_id, date, device])
+  @@index([user_id])
+  @@map("gga_campaign_conversion_rate")
+}
+
+// Báo cáo tỷ lệ hiển thị chiến dịch (Campaign Impression Share)
+model GGA_CampaignImpressionShare {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Trạng thái & Phân loại
+  campaign_status          String?
+  currency_code            String?
+
+  // 3. Thời gian
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất & Chi phí
+  impressions              Int?
+  clicks                   Int?
+  cost                     Float?
+
+  // 5. Chỉ số Tỷ lệ hiển thị (Impression Share)
+  search_impression_share              Float?
+  search_top_impression_share          Float?
+  search_absolute_top_impression_share Float?
+  search_budget_lost_impression_share  Float?
+  search_rank_lost_impression_share    Float?
+  top_impression_percentage            Float?
+  absolute_top_impression_percentage   Float?
+
+  @@unique([user_id, account_id, campaign_id, date])
+  @@index([user_id])
+  @@map("gga_campaign_impression_share")
+}
+
+// Báo cáo chuyển đổi xem qua chiến dịch (Campaign View Through Report)
+model GGA_CampaignViewThroughReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Trạng thái & Phân loại
+  campaign_status          String?
+  device                   String?
+  ad_network_type          String?
+
+  // 3. Thời gian
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất & Chi phí
+  impressions              Int?
+  clicks                   Int?
+  cost                     Float?
+
+  // 5. Chỉ số Chuyển đổi Khác
+  view_through_conversions Float?
+
+  @@unique([user_id, account_id, campaign_id, date, device, ad_network_type])
+  @@index([user_id])
+  @@map("gga_campaign_view_through_report")
+}
+
+// Báo cáo theo giới tính (Gender Report)
+model GGA_GenderReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  adgroup_id               String?
+  adgroup_name             String? @db.Text()
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Phân loại (Breakdown)
+  gender                   String?
+  device                   String?
+
+  // 3. Thời gian
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất & Chi phí
+  impressions              Int?
+  clicks                   Int?
+  ctr                      Float?
+  cost                     Float?
+  average_cpc              Float?
+
+  // 5. Chỉ số Chuyển đổi (Conversion)
+  conversions              Float?
+  all_conversions          Float?
+  cost_per_conversion      Float?
+
+  @@unique([user_id, account_id, campaign_id, adgroup_id, date, device, gender])
+  @@index([user_id])
+  @@map("gga_gender_report")
+}
+
+// Báo cáo hiệu suất từ khóa (Keyword Performance Report)
+model GGA_KeywordPerformanceReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  adgroup_id               String?
+  adgroup_name             String? @db.Text()
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Thông tin Từ khóa
+  keyword                  String? @db.Text()
+  match_type               String?
+  keyword_status           String?
+  quality_score            Int?
+
+  // 3. Phân loại & Thời gian
+  device                   String?
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất & Chi phí
+  impressions              Int?
+  clicks                   Int?
+  ctr                      Float?
+  cost                     Float?
+  average_cpc              Float?
+
+  // 5. Chỉ số Chuyển đổi (Conversion)
+  conversions              Float?
+  all_conversions          Float?
+  cost_per_conversion      Float?
+
+  @@unique([user_id, account_id, campaign_id, adgroup_id, keyword, date, device, match_type])
+  @@index([user_id])
+  @@map("gga_keyword_performance_report")
+}
+
+// Báo cáo vị trí (Location Report)
+model GGA_LocationReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Thông tin Vị trí
+  location_id              String?
+  location_name            String? @db.Text()
+  location_type            String?
+  location_status          String?
+
+  // 3. Thời gian
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất & Chi phí
+  impressions              Int?
+  clicks                   Int?
+  ctr                      Float?
+  cost                     Float?
+
+  // 5. Chỉ số Chuyển đổi (Conversion)
+  conversions              Float?
+  all_conversions          Float?
+  cost_per_conversion      Float?
+
+  @@unique([user_id, account_id, campaign_id, location_id, date])
+  @@index([user_id])
+  @@map("gga_location_report")
+}
+
+// Báo cáo cụm từ tìm kiếm (Search Term Report)
+model GGA_SearchTermReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  adgroup_id               String?
+  adgroup_name             String? @db.Text()
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Thông tin Cụm từ tìm kiếm
+  search_term              String? @db.Text()
+
+  // 3. Phân loại & Thời gian
+  device                   String?
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất & Chi phí
+  impressions              Int?
+  clicks                   Int?
+  ctr                      Float?
+  cost                     Float?
+
+  // 5. Chỉ số Chuyển đổi (Conversion)
+  conversions              Float?
+  all_conversions          Float?
+  cost_per_conversion      Float?
+
+  @@unique([user_id, account_id, campaign_id, adgroup_id, search_term, date, device])
+  @@index([user_id])
+  @@map("gga_search_term_report")
+}
+
+// Báo cáo sản phẩm mua sắm (Shopping Product Report)
+model GGA_ShoppingProductReport {
+  pkId      String   @id @default(uuid())
+  user_id   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  adgroup_id               String?
+  adgroup_name             String? @db.Text()
+  campaign_id              String?
+  campaign_name            String? @db.Text()
+  account_id               String?
+  account_name             String? @db.Text()
+
+  // 2. Thông tin Sản phẩm
+  product_item_id          String?
+  product_title            String? @db.Text()
+  product_brand            String?
+  product_type_l1          String?
+
+  // 3. Thời gian
+  date                     DateTime?
+
+  // 4. Chỉ số Hiệu suất & Chi phí
+  impressions              Int?
+  clicks                   Int?
+  ctr                      Float?
+  cost                     Float?
+
+  // 5. Chỉ số Chuyển đổi (Conversion)
+  conversions              Float?
+  conversions_value        Float?
+  all_conversions          Float?
+
+  @@unique([user_id, account_id, campaign_id, adgroup_id, product_item_id, date, product_title, product_brand, product_type_l1])
+  @@index([user_id])
+  @@map("gga_shopping_product_report")
+}
