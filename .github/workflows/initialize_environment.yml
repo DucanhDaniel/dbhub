@@ -52,7 +52,7 @@ jobs:
         run: sleep 20
 
       - name: Run Module Test
-        run: docker compose exec -T opendb_all_modules_api npx jest ${{ inputs.test_path }} --detectOpenHandles --forceExit
+        run: docker compose exec -T opendb_all_modules_api npm test -- ${{ inputs.test_path }}
 
       - name: Stop containers
         if: always()

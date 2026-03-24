@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/services/google/**'
       - 'test/services/google/**'
+      - '.github/workflows/**'
   pull_request:
     branches: [ "main" ]
     paths:

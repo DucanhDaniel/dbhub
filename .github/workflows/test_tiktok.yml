@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/services/tiktok/**'
       - 'test/services/tiktok/**'
+      - '.github/workflows/**'
   pull_request:
     branches: [ "main" ]
     paths:

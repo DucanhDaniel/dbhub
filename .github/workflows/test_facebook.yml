@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/services/facebook_v2/**'
       - 'test/services/facebook_v2/**'
+      - '.github/workflows/**'
   pull_request:
     branches: [ "main" ]
     paths:
