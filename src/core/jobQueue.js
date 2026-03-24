@@ -1,7 +1,7 @@
 import { Queue, Worker } from 'bullmq';
 import logger from '../utils/logger.js';
 
-import { processJobWorker } from './taskProcessor.js'; 
+import { processJobWorker } from './taskProcessor.js';
 
 const QUEUE_NAME = 'task-queue';
 
@@ -35,6 +35,7 @@ export function initializeWorker() {
   taskWorker = new Worker(QUEUE_NAME, processJobWorker, {
     connection: connectionOptions,
     concurrency: 5, // Xử lý 5 job cùng lúc (tùy chỉnh)
+    lockDuration: 600000, // Tăng time lock lên 10 phút (BullMQ)
     limiter: {      // Giới hạn (ví dụ: 100 job mỗi 30 giây)
       max: 100,
       duration: 30000,

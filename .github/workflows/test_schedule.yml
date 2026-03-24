@@ -1,0 +1,21 @@
+name: Test Schedule Module
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'src/services/schedule/**'
+      - 'test/services/schedule/**'
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'src/services/schedule/**'
+  workflow_dispatch:
+
+jobs:
+  run-test:
+    uses: ./.github/workflows/initialize_environment.yml
+    with:
+      module_name: "Schedule"
+      test_path: "test/services/schedule"
+    secrets: inherit

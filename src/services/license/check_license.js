@@ -5,7 +5,7 @@ import { userPropertiesService } from '../user/properties.js'; // Import service
 
 // --- Các hằng số từ code gốc ---
 const LICENSE_SERVER_URL = "https://script.google.com/macros/s/AKfycby53OHlRwDI8YLXHy9GTlyplHL4TygM2lFsDiWjnejbWvaIMGeYSdvV-ohGO3YYwG0O-g/exec";
-const API_KEY = "1OW9GAF7Wqy_MOh54SabwDd17tMB4REc0WW-d_MejXio";
+const API_KEY = process.env.API_KEY;
 
 /**
  * [checkLicense] - Hàm chính

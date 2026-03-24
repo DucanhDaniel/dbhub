@@ -65,7 +65,7 @@ export class TaskLogger {
     const now = Date.now();
     // Chỉ gọi DB cập nhật status nếu đã qua thời gian throttle
     if (now - this.lastStatusUpdate > STATUS_UPDATE_THROTTLE) {
-      this._updateTaskStatusInDb(message);
+      this.pendingStatusPromise = this._updateTaskStatusInDb(message);
       this.lastStatusUpdate = now;
     }
   }
@@ -129,6 +129,11 @@ export class TaskLogger {
    * để đảm bảo mọi log còn sót được ghi xuống DB.
    */
   async close() {
+    // Chờ status update đang dở (nếu có)
+    if (this.pendingStatusPromise) {
+      await this.pendingStatusPromise;
+    }
+
     // Ghi nốt log còn trong buffer
     await this.flush();
     

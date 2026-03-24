@@ -1,0 +1,21 @@
+name: Test TikTok Ads Module
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'src/services/tiktok/**'
+      - 'test/services/tiktok/**'
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'src/services/tiktok/**'
+  workflow_dispatch:
+
+jobs:
+  run-test:
+    uses: ./.github/workflows/initialize_environment.yml
+    with:
+      module_name: "TikTok Ads"
+      test_path: "test/services/tiktok"
+    secrets: inherit

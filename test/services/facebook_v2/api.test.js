@@ -349,7 +349,7 @@ describe('Facebook V2 Module E2E Test Suite', () => {
         await taskQueue.close();
         if (taskWorker) await taskWorker.close();
         await prisma.$disconnect();
-    });
+    }, 30000);
 
     test.each(FACEBOOK_V2_TEST_CASES)('Should process report: $name', async (testCase) => {
         logger.info(`\n🧪 Đang test template: ${testCase.name}`);

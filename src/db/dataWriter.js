@@ -4,7 +4,7 @@ import { taskSignal } from '../utils/taskSignal.js';
 import { randomUUID } from 'crypto'; // Native Node.js
 
 // --- TYPE_CONFIG và KEY_MAP ---
-const DB_BATCH_SIZE_ROWS = 200;
+const DB_BATCH_SIZE_ROWS = 500;
 const TYPE_CONFIG = {
   TEXT: new Set([
     "advertiser_id", "campaign_id", "store_id", "item_group_id", "item_id",
@@ -29,8 +29,13 @@ const TYPE_CONFIG = {
     "product_id", "sku_ids", "gmv_currency", "item_summary", "seller_sku", "item_status",
     "status", "package_status", "full_address", "postal_code", "region_state", "city_town",
     "district", "transaction_types_found", "content_type", "content_id", "commission_model",
-    "tier_setting", "creator_username", "campaign_id", "open_collab_id", "target_collab_id"
+    "tier_setting", "creator_username", "campaign_id", "open_collab_id", "target_collab_id",
 
+    // Google Ads TEXT fields
+    "adgroup_name", "campaign_name", "campaign_status", "device", "ad_network_type",
+    "click_type", "currency_code", "age_range", "keyword", "match_type", "keyword_status", "location_id",
+    "location_name", "location_type", "location_status", "search_term", "product_item_id", "product_title",
+    "product_brand", "product_type_l1", "asset_id", "asset_performance", "asset_type", "asset_text", "image_url", "ad_name", "ad_status", "adgroup_status"
   ]),
   FLOAT: new Set([
     "purchaseROAS", "frequency", "ctr", "spend", "cpc", "cpm", "average_video_play", "total_amount", "total_after_sub_discount",
@@ -85,8 +90,13 @@ const TYPE_CONFIG = {
     "gift_original_price", "gift_net_price", "revenue_settled", "shipping_fee_deduction", "other_fees",
     "price_amount", "commission_rate", "shop_ads_rate", "est_commission_base", "est_paid_shop_ads_com",
     "est_paid_commission", "est_creator_bonus", "actual_commission_base", "actual_paid_shop_ads_com", "costPerMessagingConversationStarted",
-    "actual_paid_commission", "actual_creator_bonus", "adset_bid_amount", "inline_link_click_ctr", "inlineLinkClickCtr", "outboundClickCtr"
+    "actual_paid_commission", "actual_creator_bonus", "adset_bid_amount", "inline_link_click_ctr", "inlineLinkClickCtr", "outboundClickCtr",
 
+    // Google Ads FLOAT fields
+    "search_impression_share", "search_top_impression_share", "search_absolute_top_impression_share",
+    "search_budget_lost_impression_share", "search_rank_lost_impression_share", "top_impression_percentage",
+    "absolute_top_impression_percentage", "conversions", "conversions_rate", "all_conversions", "all_conversions_rate",
+    "conversions_value", "view_through_conversions", "average_cpc", "all_conversions_value", "budget", "value_per_conversion"
   ]),
   DECIMAL: new Set(["value", "totalValue", "tax"]),
   INTEGER: new Set([
@@ -116,8 +126,10 @@ const TYPE_CONFIG = {
     "avg_page_visitors", "units_sold_live", "impressions_live",
     "page_views_live", "units_sold_video", "impressions_video", "page_views_video",
     "units_sold_shopping_center", "impressions_shopping_center", "page_views_shopping_center",
-    "cancellations_returns", "refunded_quantity", "returned_quantity"
+    "cancellations_returns", "refunded_quantity", "returned_quantity",
 
+    // Google Ads INTEGER fields
+    "quality_score"
   ]),
   DATE: new Set([
     "start_time", "stop_time", "created_time", "updated_time", "date_start", "schedule_start_time", "schedule_end_time", "seller_assigned_at",
@@ -225,112 +237,131 @@ const TEMPLATE_MAP = {
     tableName: "fad_campaign_overview_report",
     conflictTarget: ["account_id", "date_start", "date_stop", "id"], // Columns to delete old rows, ensure data is not duplicated
     filter_spend: true, // Specify if this template need to be filtered when spend is null
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Campaign Performance by Age": {
     tableName: "fad_campaign_performance_by_age",
     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "age"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Campaign Performance by Gender": {
     tableName: "fad_campaign_performance_by_gender",
     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "gender"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Campaign Performance by Platform": {
     tableName: "fad_campaign_performance_by_platform",
     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "publisher_platform", "platform_position"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Campaign Performance by Region": {
     tableName: "fad_campaign_performance_by_region",
     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "region"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Ad Set Performance Report": {
     tableName: "fad_ad_set_performance_report",
     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "id"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Ad Performance Report": {
     tableName: "fad_ad_performance_report",
     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "adset_id", "id"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Account Daily Report": {
     tableName: "fad_account_daily_report",
     conflictTarget: ["account_id", "date_start", "date_stop"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Campaign Daily Report": {
     tableName: "fad_campaign_daily_report",
     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Ad Set Daily Report": {
     tableName: "fad_ad_set_daily_report",
     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "id"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Ad Daily Report": {
     tableName: "fad_ad_daily_report",
     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "adset_id", "id"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Ad Creative Report": {
     tableName: "fad_ad_creative_report",
     conflictTarget: ["account_id", "date_start", "date_stop", "campaign_id", "adset_id", "id"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Campaign Performance by Hour (Audience Time)": {
     tableName: "fad_campaign_performance_by_hour",
     conflictTarget: ["account_id", "campaign_id", "date_start", "date_stop", "hour_of_day"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Campaign Performance by AGE & GENDER": {
     tableName: "fad_campaign_perf_by_age_gender",
     conflictTarget: ["account_id", "campaign_id", "date_start", "date_stop", "age", "gender"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "Ad Creative Daily Report": {
     tableName: "fad_ad_creative_daily_report",
     conflictTarget: ["account_id", "campaign_id", "adset_id", "id", "date_start", "date_stop"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "AGE & GENDER_DETAILED_REPORT": {
     tableName: "fad_age_gender_detailed_report",
     conflictTarget: ["account_id", "campaign_id", "adset_id", "id", "date_start", "date_stop", "age", "gender"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "LOCATION_DETAILED_REPORT": {
     tableName: "fad_location_detailed_report",
     conflictTarget: ["account_id", "campaign_id", "adset_id", "id", "date_start", "date_stop", "country", "region"],
     filter_spend: true,
-    insightDateKey: ["date_start", "date_stop"]
+    insightDateKey: ["date_start", "date_stop"],
+    batchSize: 500
   },
   "BM & Ad Accounts": {
     tableName: "fad_bm_and_ad_accounts",
     conflictTarget: ["bm_id", "account_id"],
+    batchSize: 1000
   },
   // FBT
   "FB Billing Data": {
     tableName: "fbt_fb_billing_data",
     conflictTarget: ["accountId", "transactionId"],
+    batchSize: 1000
   },
 
   // TTA
@@ -338,28 +369,32 @@ const TEMPLATE_MAP = {
     tableName: "tta_campaign_performance",
     conflictTarget: ["advertiser_id", "campaign_id", "objective_type", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true
+    filter_spend: true,
+    batchSize: 1000
   },
 
   "AdGroup Performance": {
     tableName: "tta_adgroup_performance",
     conflictTarget: ["advertiser_id", "adgroup_id", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true
+    filter_spend: true,
+    batchSize: 1000
   },
 
   "Ad Performance": {
     tableName: "tta_ad_performance",
     conflictTarget: ["advertiser_id", "campaign_name", "adgroup_name", "ad_id", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true
+    filter_spend: true,
+    batchSize: 500
   },
 
   "Creative Performance (Video/Image)": {
     tableName: "tta_creative_performance",
     conflictTarget: ["advertiser_id", "campaign_id", "adgroup_id", "ad_id", "start_date", "end_date"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true
+    filter_spend: true,
+    batchSize: 1000
   },
 
   "Audience Report: Region by Campaign": {
@@ -367,174 +402,304 @@ const TEMPLATE_MAP = {
     filterNullMetrics: ["province_id"],
     conflictTarget: ["start_date", "end_date", "advertiser_id", "campaign_id", "province_id"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true
+    filter_spend: true,
+    batchSize: 1000
   },
 
   "Audience Report: Country by Campaign": {
     tableName: "tta_audience_country_report",
     conflictTarget: ["stat_time_day", "advertiser_id", "campaign_id", "start_date", "end_date", "country_code"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true
+    filter_spend: true,
+    batchSize: 1000
   },
 
   "Audience Report: Age by Campaign": {
     tableName: "tta_audience_age_report",
     conflictTarget: ["stat_time_day", "advertiser_id", "campaign_id", "start_date", "end_date", "age"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true
+    filter_spend: true,
+    batchSize: 1000
   },
 
   "Audience Report: Gender by Campaign": {
     tableName: "tta_audience_gender_report",
     conflictTarget: ["stat_time_day", "advertiser_id", "campaign_id", "start_date", "end_date", "gender"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true
+    filter_spend: true,
+    batchSize: 1000
   },
 
   "Audience Report: Age & Gender by Campaign": {
     tableName: "tta_audience_age_gender_report",
     conflictTarget: ["stat_time_day", "campaign_id", "gender", "age", "start_date", "end_date", "advertiser_id"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true
+    filter_spend: true,
+    batchSize: 1000
   },
 
   "Placement Report by Campaign": {
     tableName: "tta_placement_report",
     conflictTarget: ["advertiser_id", "campaign_id", "start_date", "end_date", "placement"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true
+    filter_spend: true,
+    batchSize: 1000
   },
 
   "Platform Report by Campaign": {
     tableName: "tta_platform_report",
     conflictTarget: ["advertiser_id", "campaign_id", "start_date", "end_date", "platform"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: true
+    filter_spend: true,
+    batchSize: 1000
   },
 
   "GMV Campaign / Product Detail": {
     tableName: "gmv_product_detail_report",
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "stat_time_day", "item_group_id"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: false // Trong logic của GMV detail đã có sẵn lọc cost để tối ưu xử lý
+    filter_spend: false, // Trong logic của GMV detail đã có sẵn lọc cost để tối ưu xử lý
+    batchSize: 1000
   },
 
   "GMV Campaign / Creative Detail": {
     tableName: "gmv_creative_detail_report",
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "item_group_id", "item_id"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: false // Trong logic của GMV detail đã có sẵn lọc cost để tối ưu xử lý
+    filter_spend: false, // Trong logic của GMV detail đã có sẵn lọc cost để tối ưu xử lý
+    batchSize: 1000
   },
 
   "GMV Product Campaign Performance": {
     tableName: "gmv_product_campaign_performance",
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 1000
   },
 
   "GMV All Campaign Performance": {
     tableName: "gmv_all_campaign_performance",
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 1000
   },
 
   "GMV Live Campaign Performance": {
     tableName: "gmv_live_campaign_performance",
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 1000
   },
 
   "Báo cáo đơn hàng chi tiết (Full Data)": {
     tableName: "pos_basic_report",
     conflictTarget: ["order_id", "item_id"],
     insightDateKey: [],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 200
   },
 
-  // ===============================================
-  // (TTS) TikTok Shop Templates
-  // ===============================================
 
   "Báo cáo Đơn hàng (Đầy đủ - Có cờ lọc)": {
     tableName: "tts_order_full_report",
     conflictTarget: ["order_id", "row_idx"],
     insightDateKey: [],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 200
   },
 
   "Báo cáo Đơn hàng (Tổng hợp 1 dòng/đơn)": {
     tableName: "tts_order_report",
     conflictTarget: ["order_id"],
     insightDateKey: [],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 200
   },
 
   "Báo cáo Đơn hàng (Chi tiết 1 dòng/SP)": {
     tableName: "tts_order_item_report",
     conflictTarget: ["order_id", "row_idx"],
     insightDateKey: [],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 200
   },
 
   "Báo cáo Quyết toán (Settlements)": {
     tableName: "tts_finance_settlement",
     conflictTarget: ["settlement_id"],
     insightDateKey: [],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 1000
   },
 
   "Báo cáo Giao dịch theo Kỳ Quyết toán (Transaction by Statement)": {
     tableName: "tts_transaction_by_statement",
     conflictTarget: ["statement_id", "transaction_id", "order_id"],
     insightDateKey: [],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 1000
   },
 
   "Báo cáo Giao dịch theo Đơn hàng (Transaction by Order)": {
     tableName: "tts_transaction_by_order",
     conflictTarget: ["order_id", "sku_id", "statement_id"],
     insightDateKey: [],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 1000
   },
 
   "Báo cáo Chi tiết Tài chính (Price Detail By Order ID)": {
     tableName: "tts_price_detail",
     conflictTarget: ["order_id"],
     insightDateKey: [],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 1000
   },
 
   "Báo cáo Giao dịch (Tổng hợp theo Đơn - Chạy nhanh)": {
     tableName: "tts_transaction_aggregate",
     conflictTarget: ["order_id"],
     insightDateKey: [],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 1000
   },
 
   "Báo cáo Hiệu suất Shop (Shop Performance)": {
     tableName: "tts_shop_performance",
     conflictTarget: ["shop_name", "start_date", "end_date"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 1000
   },
 
   "Báo cáo Chi tiết Sản phẩm (Product Performance Detail)": {
     tableName: "tts_product_performance",
     conflictTarget: ["product_id", "sku_id", "start_date", "end_date"],
     insightDateKey: ["start_date", "end_date"],
-    filter_spend: false
+    filter_spend: false,
+    batchSize: 1000
   },
 
   "Báo cáo Đơn hàng Affiliate (Affiliate Order Detail)": {
     tableName: "tts_affiliate_order",
     conflictTarget: ["order_id", "sku_id", "content_id"],
     insightDateKey: [],
-    filter_spend: false
-  }
+    filter_spend: false,
+    batchSize: 1000
+  },
 
+  // ===============================================
+  // (GGA) Google Ads Templates
+  // ===============================================
+
+  "Campaign Performance Report": {
+    tableName: "gga_campaign_performance_report",
+    conflictTarget: ["account_id", "campaign_id", "date", "device", "ad_network_type"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Campaign Click Type Report": {
+    tableName: "gga_campaign_click_type_report",
+    conflictTarget: ["account_id", "campaign_id", "date", "device", "ad_network_type", "click_type"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Campaign View-Through Report": {
+    tableName: "gga_campaign_view_through_report",
+    conflictTarget: ["account_id", "campaign_id", "date", "device", "ad_network_type"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Campaign Conversion Rate": {
+    tableName: "gga_campaign_conversion_rate",
+    conflictTarget: ["account_id", "campaign_id", "date", "device"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Ad Group Performance Report": {
+    tableName: "gga_ad_group_performance_report",
+    conflictTarget: ["account_id", "campaign_id", "adgroup_id", "date", "device", "ad_network_type"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Google Ad Performance Report": {
+    tableName: "gga_ad_performance_report",
+    conflictTarget: ["account_id", "campaign_id", "adgroup_id", "ad_id", "date", "device", "ad_network_type"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 500
+  },
+  "Age Report": {
+    tableName: "gga_age_report",
+    conflictTarget: ["account_id", "campaign_id", "adgroup_id", "date", "device", "age_range"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Gender Report": {
+    tableName: "gga_gender_report",
+    conflictTarget: ["account_id", "campaign_id", "adgroup_id", "date", "device", "gender"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Location Report": {
+    tableName: "gga_location_report",
+    conflictTarget: ["account_id", "campaign_id", "location_id", "date"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Keyword Performance": {
+    tableName: "gga_keyword_performance_report",
+    conflictTarget: ["account_id", "campaign_id", "adgroup_id", "keyword", "date", "device", "match_type"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Search Term Report": {
+    tableName: "gga_search_term_report",
+    conflictTarget: ["account_id", "campaign_id", "adgroup_id", "search_term", "date", "device"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Ad Asset Report": {
+    tableName: "gga_ad_asset_report",
+    conflictTarget: ["account_id", "campaign_id", "adgroup_id", "ad_id", "asset_id", "date"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Shopping Product Report": {
+    tableName: "gga_shopping_product_report",
+    conflictTarget: ["account_id", "campaign_id", "adgroup_id", "product_item_id", "date", "product_title", "product_brand", "product_type_l1"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Campaign Impression Share": {
+    tableName: "gga_campaign_impression_share",
+    conflictTarget: ["account_id", "campaign_id", "date"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  },
+  "Ad Group Impression Share": {
+    tableName: "gga_ad_group_impression_share",
+    conflictTarget: ["account_id", "campaign_id", "adgroup_id", "date"],
+    insightDateKey: ["date"],
+    filter_spend: false,
+    batchSize: 1000
+  }
 };
 
 /**
@@ -622,10 +787,44 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
   // 3. Chuẩn hóa dữ liệu
   const sanitizedData = dataRows.map((row, index) => _transformAndSanitizeRow(row, index + 1, userId));
 
-  // 4. Lọc spend 
+  // 4. Lọc dữ liệu rác
   let filteredData = sanitizedData;
+
+  // 4.A Cải tiến: Lọc bỏ những dòng báo cáo mà TẤT CẢ các chỉ số đo lường (int, float, decimal) đều bằng 0.
+  // Điều này giúp loại bỏ triệt để các dòng rác (vd: ngày không có impression, click hay cost nào)
+  filteredData = filteredData.filter(row => {
+    let hasNumericField = false;
+    let hasNonZeroMetric = false;
+
+    // Duyệt qua tất cả property của dòng hiện tại
+    for (const key of Object.keys(row)) {
+      if (TYPE_CONFIG.FLOAT.has(key) || TYPE_CONFIG.INTEGER.has(key) || TYPE_CONFIG.DECIMAL.has(key)) {
+        hasNumericField = true;
+        const val = row[key];
+        // Nếu giá trị là số và khác 0 (có thể là số dương hoặc âm)
+        if (typeof val === 'number' && val !== 0) {
+          hasNonZeroMetric = true;
+          break; // Chỉ cần 1 metric khác 0 là đủ điều kiện giữ lại
+        }
+        // Trường hợp DECIMAL lưu dưới dạng string
+        if (typeof val === 'string' && parseFloat(val) !== 0 && !isNaN(parseFloat(val))) {
+          hasNonZeroMetric = true;
+          break;
+        }
+      }
+    }
+
+    // Nếu dòng có chứa cột số, nhưng KHÔNG CÓ cột nào khác 0 => Lọc bỏ
+    if (hasNumericField && !hasNonZeroMetric) {
+      return false;
+    }
+
+    return true; // Giữ lại
+  });
+
+  // 4.B Lọc riêng theo spend (vẫn giữ logic cũ nếu template đòi hỏi)
   if (config.filter_spend) {
-    filteredData = sanitizedData.filter(row =>
+    filteredData = filteredData.filter(row =>
       row.spend !== undefined && row.spend !== null && typeof row.spend === 'number' && row.spend >= 0
     );
   }
@@ -677,97 +876,100 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
     return { success: true, count: 0 };
   }
 
-  const dataChunks = chunkArray(normalizedData, DB_BATCH_SIZE_ROWS);
+  const dataChunks = chunkArray(normalizedData, config.batchSize || DB_BATCH_SIZE_ROWS);
   let totalUpsertedCount = 0;
   let allInsertValues = [];
 
   console.log(`DB Writer (${templateName}): Preparing UPSERT transaction for ${normalizedData.length} rows.`);
 
   try {
-    await prisma.$transaction(async (tx) => {
-      console.log(`DB Writer (${templateName}): Transaction started...`);
+    console.log(`DB Writer (${templateName}): Start processing chunks...`);
 
-      for (const [index, chunk] of dataChunks.entries()) {
-        if (chunk.length === 0) continue;
+    for (const [index, chunk] of dataChunks.entries()) {
+      if (chunk.length === 0) continue;
 
-        if (taskId && await taskSignal.checkStopSignal(taskId)) throw new Error('CANCELLED');
-
-        console.log(`   -> Processing chunk ${index + 1}/${dataChunks.length} (${chunk.length} rows)...`);
-
-        // === 6.A. Xây dựng phần INSERT ===
-        const columnsSql = finalColumns.map(col => `"${col}"`).join(", ");
-
-        // Tạo placeholders ($1, $2...) và cast kiểu dữ liệu
-        const valuePlaceholders = chunk.map((_, rowIndex) =>
-          `(${finalColumns.map((col, colIndex) => {
-            const paramIndex = rowIndex * finalColumns.length + colIndex + 1;
-            let castType = "";
-            if (TYPE_CONFIG.DATE.has(col)) castType = "::timestamp";
-            else if (TYPE_CONFIG.JSON.has(col)) castType = "::jsonb";
-            else if (TYPE_CONFIG.DECIMAL.has(col)) castType = "::decimal";
-            return `$${paramIndex}${castType}`;
-          }).join(", ")})`
-        ).join(", ");
-
-        // Chuẩn bị mảng giá trị phẳng (flat array) để đưa vào executeRawUnsafe
-        allInsertValues = chunk.flatMap(row => finalColumns.map(col => {
-          const val = row[col];
-          if (val === null || val === undefined) return null;
-          if (val instanceof Date) return val.toISOString();
-          if (TYPE_CONFIG.JSON.has(col) && typeof val === 'object') return JSON.stringify(val);
-          if (TYPE_CONFIG.DECIMAL.has(col)) return String(val);
-          if (TYPE_CONFIG.BOOLEAN.has(col)) return Boolean(val);
-          if (TYPE_CONFIG.INTEGER.has(col) || TYPE_CONFIG.FLOAT.has(col)) return Number(val);
-          return String(val);
-        }));
-
-        // === 6.B. Xây dựng phần ON CONFLICT (Upsert Logic) ===
-
-        // Xác định các cột Conflict (để đưa vào mệnh đề ON CONFLICT)
-        const conflictTargetSql = conflictTarget.map(col => `"${col}"`).join(", ");
-
-        // Xác định các cột cần Update (SET ... = EXCLUDED...)
-        // Chúng ta update tất cả các cột TRỪ các cột nằm trong conflictTarget (khóa chính)
-        const columnsToUpdate = finalColumns.filter(col =>
-          !conflictTarget.includes(col) && col !== 'updatedAt' && col !== 'createdAt'
-        );
-
-        let updateClause = "";
-        if (columnsToUpdate.length > 0) {
-
-          const setStatements = columnsToUpdate.map(col => `"${col}" = EXCLUDED."${col}"`);
-
-          setStatements.push(`"updatedAt" = CURRENT_TIMESTAMP`);
-
-          // 3. Nối lại thành chuỗi
-          updateClause = `DO UPDATE SET ${setStatements.join(", ")}`;
-
-        } else {
-          // Trường hợp hiếm: Bảng chỉ toàn khóa chính, không có dữ liệu khác để update
-          updateClause = `DO NOTHING`;
-        }
-
-        // === 6.C. Ghép câu lệnh SQL hoàn chỉnh ===
-        const upsertSql = `
-          INSERT INTO "${tableName}" (${columnsSql}) 
-          VALUES ${valuePlaceholders}
-          ON CONFLICT (${conflictTargetSql}) 
-          ${updateClause};
-        `;
-
-        // 7. Thực thi lệnh UPSERT
-        const resultCount = await tx.$executeRawUnsafe(upsertSql, ...allInsertValues);
-
-        totalUpsertedCount += resultCount;
-
-        console.log(`   ... Chunk ${index + 1} done. Rows processed: ${resultCount}`);
+      // [FIX] Sử dụng setTimeout kết hợp setImmediate để nhường hẳn Thread cho I/O (Redis lock renewal, DB Queue)
+      // Cứ 5 chunks (2500 dòng) ta cho NodeJS nghỉ ngơi 20ms để xử lý các event mạng của BullMQ
+      if (index > 0 && index % 5 === 0) {
+        await new Promise(resolve => setTimeout(resolve, 20));
+      } else {
+        await new Promise(resolve => setImmediate(resolve));
       }
-    },
-      {
-        timeout: 90000
-      });
 
-    console.log(`DB Writer (${templateName}): Transaction successful.`);
+      if (taskId && await taskSignal.checkStopSignal(taskId)) throw new Error('CANCELLED');
+
+      console.log(`   -> Processing chunk ${index + 1}/${dataChunks.length} (${chunk.length} rows)...`);
+
+      // === 6.A. Xây dựng phần INSERT ===
+      const columnsSql = finalColumns.map(col => `"${col}"`).join(", ");
+
+      // Tạo placeholders ($1, $2...) và cast kiểu dữ liệu
+      const valuePlaceholders = chunk.map((_, rowIndex) =>
+        `(${finalColumns.map((col, colIndex) => {
+          const paramIndex = rowIndex * finalColumns.length + colIndex + 1;
+          let castType = "";
+          if (TYPE_CONFIG.DATE.has(col)) castType = "::timestamp";
+          else if (TYPE_CONFIG.JSON.has(col)) castType = "::jsonb";
+          else if (TYPE_CONFIG.DECIMAL.has(col)) castType = "::decimal";
+          return `$${paramIndex}${castType}`;
+        }).join(", ")})`
+      ).join(", ");
+
+      // Chuẩn bị mảng giá trị phẳng (flat array) để đưa vào executeRawUnsafe
+      allInsertValues = chunk.flatMap(row => finalColumns.map(col => {
+        const val = row[col];
+        if (val === null || val === undefined) return null;
+        if (val instanceof Date) return val.toISOString();
+        if (TYPE_CONFIG.JSON.has(col) && typeof val === 'object') return JSON.stringify(val);
+        if (TYPE_CONFIG.DECIMAL.has(col)) return String(val);
+        if (TYPE_CONFIG.BOOLEAN.has(col)) return Boolean(val);
+        if (TYPE_CONFIG.INTEGER.has(col) || TYPE_CONFIG.FLOAT.has(col)) return Number(val);
+        return String(val);
+      }));
+
+      // === 6.B. Xây dựng phần ON CONFLICT (Upsert Logic) ===
+
+      // Xác định các cột Conflict (để đưa vào mệnh đề ON CONFLICT)
+      const conflictTargetSql = conflictTarget.map(col => `"${col}"`).join(", ");
+
+      // Xác định các cột cần Update (SET ... = EXCLUDED...)
+      // Chúng ta update tất cả các cột TRỪ các cột nằm trong conflictTarget (khóa chính)
+      const columnsToUpdate = finalColumns.filter(col =>
+        !conflictTarget.includes(col) && col !== 'updatedAt' && col !== 'createdAt'
+      );
+
+      let updateClause = "";
+      if (columnsToUpdate.length > 0) {
+
+        const setStatements = columnsToUpdate.map(col => `"${col}" = EXCLUDED."${col}"`);
+
+        setStatements.push(`"updatedAt" = CURRENT_TIMESTAMP`);
+
+        // 3. Nối lại thành chuỗi
+        updateClause = `DO UPDATE SET ${setStatements.join(", ")}`;
+
+      } else {
+        // Trường hợp hiếm: Bảng chỉ toàn khóa chính, không có dữ liệu khác để update
+        updateClause = `DO NOTHING`;
+      }
+
+      // === 6.C. Ghép câu lệnh SQL hoàn chỉnh ===
+      const upsertSql = `
+        INSERT INTO "${tableName}" (${columnsSql}) 
+        VALUES ${valuePlaceholders}
+        ON CONFLICT (${conflictTargetSql}) 
+        ${updateClause};
+      `;
+
+      // 7. Thực thi lệnh UPSERT (sử dụng thẳng prisma thay vì qua biến tx)
+      const resultCount = await prisma.$executeRawUnsafe(upsertSql, ...allInsertValues);
+
+      totalUpsertedCount += resultCount;
+
+      console.log(`   ... Chunk ${index + 1} done. Rows processed: ${resultCount}`);
+    }
+
+    console.log(`DB Writer (${templateName}): Process successful.`);
     console.log(`   - Total Rows Upserted: ${totalUpsertedCount}`);
 
     return { success: true, count: totalUpsertedCount };

@@ -12,7 +12,7 @@ import { processTiktokJob } from '../services/tiktok/index.js';
 import { processPoscakeJob } from '../services/pancake/index.js';
 import { processTiktokShopJob } from '../services/tiktokshop/index.js';
 import { processScheduleTrigger } from './scheduleTrigger.js';
-// import { processGoogleJob } from '../services/google/index.js'; 
+import { processGoogleJob } from '../services/google/index.js';
 
 const CURRENT_TASK_PROPERTY = "TASK_MANAGER_CURRENT_TASK";
 // const TASK_HISTORY_PROPERTY = "TASK_MANAGER_HISTORY";
@@ -51,15 +51,13 @@ export const processJobWorker = async (job) => {
     let result; // { status, data, newRows }
 
     if (task.taskType.startsWith("FACEBOOK_")) {
-      // result = await processFacebookJob(task.params, accessToken, userId, task_logger);
       result = await processFacebookV2Job(task.params, accessToken, userId, task_logger);
 
     } else if (task.taskType.startsWith("TIKTOK_")) {
       result = await processTiktokJob(task, accessToken, userId, task_logger);
 
     } else if (task.taskType.startsWith("GOOGLE_")) {
-      // result = await processGoogleJob(task.params, accessToken, userId);
-      throw new Error("Google processor chưa được implement");
+      result = await processGoogleJob(task, accessToken, userId, task_logger);
 
     } else if (task.taskType.startsWith("POSCAKE_")) {
       result = await processPoscakeJob(task.params, accessToken, userId, task_logger, taskId);
@@ -71,18 +69,16 @@ export const processJobWorker = async (job) => {
       throw new Error(`Loại task không xác định: ${task.taskType}`);
     }
 
-    console.log("Đang đóng logger...");
-    await task_logger.close();
-    console.log("Logger đã đóng.");
-
     // Cập nhật trạng thái
     const finalMessage = `Hoàn tất! (Tổng cộng ${result.newRows || 0} dòng mới)`;
     rowsWritten = result.newRows || 0;
-
-    console.log("Bắt đầu cập nhật trạng thái COMPLETED...");
     status = "COMPLETED";
+    
     task_logger.info(finalMessage);
-    console.log("Hoàn thành cập nhật trạng thái!");
+
+    console.log("Đang đóng logger...");
+    await task_logger.close();
+    console.log("Logger đã đóng!");
 
   } catch (error) {
     if (error.message === "JOB_CANCELLED_BY_USER") {

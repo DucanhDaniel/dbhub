@@ -506,7 +506,7 @@ describe('TIKTOK Module E2E Test Suite', () => {
   }
   
     await prisma.$disconnect();
-  });
+  }, 30000);
 
   test.each(TIKTOK_TEST_CASES)('Should process report: $name', async (testCase) => {
     logger.info(`\n🧪 Đang test template: ${testCase.name}`);
