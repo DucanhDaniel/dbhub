@@ -4,6 +4,7 @@ services:
   # === 1. Node.js API ===
   opendb_all_modules_api:
     container_name: opendb_all_modules_api
+    image: opendb_all_modules_api
     build:
       context: .
       dockerfile: Dockerfile
@@ -16,8 +17,11 @@ services:
         condition: service_healthy
       postgres:
         condition: service_started
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
 
   watchdog:
+    image: opendb_all_modules_api:latest
     build: .
     container_name: opendb_watchdog
     command: [ "node", "src/schedule-entry.js" ]
@@ -28,6 +32,8 @@ services:
       - opendb_all_modules_api
       - postgres
       - redis
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
 
   # === 2. Redis ===
   redis:
@@ -48,6 +54,8 @@ services:
 
     labels:
       autoheal: "true"
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
 
   # === 3. PostgreSQL ===
   postgres:
@@ -56,6 +64,8 @@ services:
     ports:
       - "5433:5432"
     environment:
+      - TZ=Asia/Ho_Chi_Minh
+      - PGTZ=Asia/Ho_Chi_Minh
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -70,16 +80,6 @@ services:
       - AUTOHEAL_CONTAINER_LABEL=all
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-
-  redis-insight:
-    image: redis/redisinsight:latest
-    container_name: opendb_redis_insight
-    ports:
-      - "5540:5540"
-    depends_on:
-      - redis
-    volumes:
-      - redis_insight_data:/data
 
   frontend:
     image: vietban2005/gas_to_host
