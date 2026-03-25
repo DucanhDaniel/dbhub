@@ -1,5 +1,5 @@
-import { fetchTiktokShopApi, getAllTiktokProductIds } from '../api.js';
-import { formatTimestamp, getShopCipher, sleep } from '../utils.js';
+import { fetchTiktokShopApi, getAllTiktokProductIds, getShopCipher } from '../api.js';
+import { formatTimestamp, sleep } from '../utils.js';
 
 /**
  * Process TikTok Shop Product Detail Performance Report V202405

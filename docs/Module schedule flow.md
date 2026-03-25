@@ -797,7 +797,33 @@ tail -f logs/schedule.log | grep Watchdog
 
 ---
 
-## Best Practices
+## 6. Thu thập Log & Thống kê (Logs & Monitoring)
+
+Để quản lý trạng thái và xem lại lịch sử chạy của các task, hệ thống sử dụng hai bảng chính trong Database: `TaskLog` và `TaskMetric`.
+
+### 1. TaskMetric (Thống kê lần chạy)
+Mỗi khi một task được kích hoạt (cả Manual và Scheduled), một bản ghi trong bảng `TaskMetric` sẽ được tạo ra để theo dõi:
+- **Status**: QUEUED, RUNNING, COMPLETED, FAILED, CANCELLED.
+- **Duration**: Thời gian thực thi tính bằng ms.
+- **Rows Written**: Số dòng dữ liệu mới đã được ghi vào DB.
+- **Input Params**: Lưu lại toàn bộ tham số đầu vào tại thời điểm chạy.
+
+### 2. TaskLog (Nhật ký chi tiết)
+Trong quá trình `taskProcessor` thực thi, instance `task_logger` sẽ thu thập các bản tin log (INFO, WARN, ERROR) và lưu vào bảng `TaskLog`.
+- Các log này được gán với `taskId`.
+- Hỗ trợ xem log real-time trên UI (thông qua user settings `TASK_MANAGER_CURRENT_TASK`).
+- Toàn bộ log sẽ được trích xuất để gửi email báo cáo sau khi task kết thúc.
+
+### 3. Quy trình cập nhật trong Task Processor
+Khi một job kết thúc (thành công hoặc lỗi), `taskProcessor.js` thực hiện các bước:
+1. Ghi log cuối cùng vào `TaskLog`.
+2. Đóng `task_logger` (flush dữ liệu còn lại xuống DB).
+3. Cập nhật `TaskMetric` với trạng thái cuối (`COMPLETED`/`FAILED`) và thời gian thực hiện.
+4. Gửi email báo cáo nếu được cấu hình.
+
+---
+
+## 7. Best Practices
 
 ### 1. Cron Expression
 - ✅ Sử dụng cron expression hợp lệ (test trên [crontab.guru](https://crontab.guru))

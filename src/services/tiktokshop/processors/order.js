@@ -1,5 +1,5 @@
-import { fetchAllTiktokShopPagesPost } from '../api.js';
-import { formatTimestamp, getShopCipher } from '../utils.js';
+import { fetchAllTiktokShopPagesPost, getShopCipher } from '../api.js';
+import { formatTimestamp } from '../utils.js';
 
 /**
  * Process TikTok Shop Order Report
