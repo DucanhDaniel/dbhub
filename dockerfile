@@ -14,8 +14,6 @@ COPY ./src ./src
 
 COPY ./test ./test
 
-COPY ./output ./output
-
 COPY jest.config.js .
 
 # [MỚI] Copy script entrypoint vào
