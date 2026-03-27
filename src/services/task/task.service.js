@@ -434,6 +434,32 @@ async function stopTask(taskId) {
   return { message: 'Signal sent successfully' };
 }
 
+/**
+ * Lấy danh sách log của một task. Admin có quyền xem mọi task.
+ */
+async function getTaskLogs(userId, taskId, isAdmin = false) {
+  // 1. Kiểm tra tồn tại task
+  const task = await prisma.taskMetric.findUnique({
+    where: { taskId: taskId },
+    select: { userId: true }
+  });
+
+  if (!task) {
+    throw new Error("Không tìm thấy Task ID.");
+  }
+
+  // 2. Kiểm tra quyền sở hữu (Nếu không phải admin)
+  if (!isAdmin && task.userId !== userId) {
+    throw new Error("Bạn không có quyền xem log của task này.");
+  }
+
+  // 3. Lấy danh sách logs
+  return await prisma.taskLog.findMany({
+    where: { taskId: taskId },
+    orderBy: { timestamp: 'asc' }
+  });
+}
+
 // Export service
 export const taskService = {
   getTaskHistory,
@@ -443,5 +469,6 @@ export const taskService = {
   executeTaskSchedule,
   getTaskParams,
   getTaskStatus,
+  getTaskLogs,
   stopTask
 };

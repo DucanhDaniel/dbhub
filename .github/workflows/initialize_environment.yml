@@ -45,8 +45,20 @@ jobs:
           echo "ACCESS_TOKEN_EXPIRATION=15m" >> .env
           echo "REFRESH_TOKEN_EXPIRATION=7d" >> .env
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and load
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          load: true
+          tags: opendb_all_modules_api:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       - name: Start containers
-        run: docker compose up -d --build
+        run: docker compose up -d
 
       - name: Wait for DB to be ready
         run: sleep 20

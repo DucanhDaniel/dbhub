@@ -7,10 +7,10 @@ import logger from '../../../src/utils/logger.js';
 
 const app = createApiServer(3000);
 
-const TEST_USER = {
+export const TEST_USER = {
   username: "admin_test",
   email: "admin_test@opendb.com",
-  password: "password123", 
+  password: "password123",
   settings: {
     "POSCAKE_ACCESS_TOKEN": process.env.POSCAKE_API_KEY,
     "TIKTOK_ACCESS_TOKEN": process.env.TIKTOK_ACCESS_TOKEN,
@@ -65,11 +65,11 @@ describe('E2E Flow: Setup Fixed User -> Run Task', () => {
     // [QUAN TRỌNG] Chỉ xóa dữ liệu RÁC do bài test này tạo ra (Task, Log)
     // KHÔNG XÓA USER để lần sau dùng tiếp
     if (userId) {
-        logger.info("🧹 Đang dọn dẹp task rác...");
-        await prisma.taskLog.deleteMany({ where: { userId } });
-        await prisma.taskMetric.deleteMany({ where: { userId } });
-        // Xóa các task trong settings (nếu lưu kiểu JSONB cũ)
-        // Hoặc nếu bạn đã tách bảng Task, hãy xóa ở đây
+      logger.info("🧹 Đang dọn dẹp task rác...");
+      await prisma.taskLog.deleteMany({ where: { userId } });
+      await prisma.taskMetric.deleteMany({ where: { userId } });
+      // Xóa các task trong settings (nếu lưu kiểu JSONB cũ)
+      // Hoặc nếu bạn đã tách bảng Task, hãy xóa ở đây
     }
 
     await taskQueue.close();
@@ -87,11 +87,11 @@ describe('E2E Flow: Setup Fixed User -> Run Task', () => {
         description: 'E2E Test Run (Fixed User)',
         description: "POSCAKE_BASIC TASK",
         params: {
-           shopId: "2443210",
-           templateName: "Báo cáo đơn hàng chi tiết (Full Data)",
-           startDate: "2023-10-01",
-           endDate: "2023-10-03",
-           selectedFields: [  
+          shopId: "2443210",
+          templateName: "Báo cáo đơn hàng chi tiết (Full Data)",
+          startDate: "2023-10-01",
+          endDate: "2023-10-03",
+          selectedFields: [
             "is_primary_row",
             "id",
             "display_id",
@@ -205,11 +205,11 @@ describe('E2E Flow: Setup Fixed User -> Run Task', () => {
       });
 
     if (res.statusCode !== 201) {
-        console.error("Error Response:", res.body);
+      console.error("Error Response:", res.body);
     }
     expect(res.statusCode).toEqual(201);
     expect(res.body).toHaveProperty('taskId');
-    
+
     taskId = res.body.taskId;
   });
 
@@ -218,7 +218,7 @@ describe('E2E Flow: Setup Fixed User -> Run Task', () => {
       .post('/api/v1/task/execute')
       .set('Authorization', `Bearer ${token}`)
       .send({
-          // Body rỗng vì execute tự lấy CURRENT_TASK của user
+        // Body rỗng vì execute tự lấy CURRENT_TASK của user
       });
 
     expect(res.statusCode).toEqual(202);
@@ -227,7 +227,7 @@ describe('E2E Flow: Setup Fixed User -> Run Task', () => {
   test('Step 3: Poll Status until DONE', async () => {
     let status = 'QUEUED';
     let attempts = 0;
-    
+
     // Chờ tối đa 20 * 2s = 400 giây
     while (status !== 'COMPLETED' && status !== 'FAILED' && attempts < 200) {
       attempts++;
@@ -239,7 +239,7 @@ describe('E2E Flow: Setup Fixed User -> Run Task', () => {
         .set('Authorization', `Bearer ${token}`);
 
       expect(res.statusCode).toEqual(200);
-      
+
       status = res.body.status;
       console.log(`[Poll #${attempts}] Task Status: ${status}`);
     }

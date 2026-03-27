@@ -32,6 +32,7 @@ function generateAccessToken(user) {
   const payload = {
     userId: user.id,
     username: user.username,
+    role: user.role || 'USER', // Thêm role vào token
   };
   return jwt.sign(payload, ACCESS_SECRET, { expiresIn: ACCESS_EXP });
 }

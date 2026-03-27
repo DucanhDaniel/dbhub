@@ -1,5 +1,4 @@
 import { sleep } from '../../utils/sleep.js';
-import { getAuthorizedShops } from './api.js';
 
 export { sleep };
 
@@ -166,46 +165,7 @@ export function splitDateRangeIntoMonths(startDate, endDate) {
   return chunks;
 }
 
-/**
- * Get shop cipher from shop info
- * If shop_cipher exists in shopInfo, returns shopInfo as-is
- * If not, fetches authorized shops via API, matches by ID, and adds shop_cipher to shopInfo
- *
- * @param {Object} shopInfo - Shop information object with { id, name, shop_cipher? }
- * @param {string} accessToken - TikTok Shop access token
- * @param {Object} task_logger - Logger instance
- * @returns {Promise<Object>} shopInfo with shop_cipher populated
- */
-export async function getShopCipher(shopInfo, accessToken, task_logger) {
-  // If shop_cipher already exists, return shopInfo immediately
-  if (shopInfo.shop_cipher) {
-    return shopInfo;
-  }
 
-  // Fetch authorized shops from API
-  try {
-    const authorizedShops = await getAuthorizedShops(accessToken, task_logger);
-
-    // Find matching shop by ID
-    const matchedShop = authorizedShops.find(shop => shop.id === shopInfo.id);
-
-    if (matchedShop && matchedShop.cipher) {
-      // Add shop_cipher to shopInfo
-      shopInfo.shop_cipher = matchedShop.cipher;
-      task_logger.info(`[TTS] Shop cipher retrieved for shop: ${shopInfo.name}`);
-    } else {
-      task_logger.warn(`[TTS] Shop cipher not found for shop ID: ${shopInfo.id}. Using ID as fallback.`);
-      // Fallback: use shop ID if cipher not found
-      shopInfo.shop_cipher = shopInfo.id;
-    }
-  } catch (error) {
-    task_logger.error(`[TTS] Error fetching shop cipher: ${error.message}. Using ID as fallback.`);
-    // Fallback on error: use shop ID
-    shopInfo.shop_cipher = shopInfo.id;
-  }
-
-  return shopInfo;
-}
 
 /**
  * Chunk array into smaller batches

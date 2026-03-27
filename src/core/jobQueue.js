@@ -3,7 +3,7 @@ import logger from '../utils/logger.js';
 
 import { processJobWorker } from './taskProcessor.js';
 
-const QUEUE_NAME = 'task-queue';
+const QUEUE_NAME = process.env.BULL_QUEUE_NAME || 'task-queue';
 
 const connectionOptions = {
   host: process.env.REDIS_HOST || '127.0.0.1',

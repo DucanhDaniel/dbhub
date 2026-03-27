@@ -1,6 +1,9 @@
 FROM node:24-alpine
 WORKDIR /app
 
+RUN apk add --no-cache tzdata
+ENV TZ=Asia/Ho_Chi_Minh
+
 COPY package.json package-lock.json ./
 RUN npm install
 

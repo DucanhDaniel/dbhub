@@ -41,15 +41,16 @@ Mỗi module cần có cấu trúc chuẩn trong `src/services/<tên-module>/`:
 **Pattern chuẩn**:
 ```javascript
 export async function process<Module>Job(options, accessToken, userId, task_logger, writeData = true) {
-  const { templateName } = options;
+  // 1. Extract parameters from options
+  const { taskId, templateName } = options; 
 
-  // 1. Lấy config của template
+  // 2. Lấy config của template
   const templateConfig = get<Module>TemplateConfigByName(templateName);
   if (!templateConfig) {
     throw new Error(`Template không được hỗ trợ: "${templateName}"`);
   }
 
-  // 2. Route đến processor dựa vào type
+  // 3. Route đến processor dựa vào type
   let processorResult;
   switch (templateConfig.type) {
     case "TYPE_1":
@@ -62,10 +63,10 @@ export async function process<Module>Job(options, accessToken, userId, task_logg
       throw new Error(`Template type không hỗ trợ: "${templateConfig.type}"`);
   }
 
-  // 3. Ghi vào database (nếu writeData = true)
+  // 4. Ghi vào database (nếu writeData = true)
   if (writeData && processorResult) {
     if (processorResult.status !== "SUCCESS") {
-      throw new Error(processorResult.message || "Processor failed");
+      throw new Error(processorResult.message || `[${taskId}] Processor failed`);
     }
 
     if (processorResult.data && processorResult.data.length > 0) {
@@ -73,7 +74,7 @@ export async function process<Module>Job(options, accessToken, userId, task_logg
         templateName,
         processorResult.data,
         userId,
-        taskId
+        taskId  // <--- Quan trọng: Truyền taskId để track dữ liệu
       );
       processorResult.newRows = dbResult.count;
     }
@@ -84,10 +85,10 @@ export async function process<Module>Job(options, accessToken, userId, task_logg
 ```
 
 **Parameters chuẩn**:
-- `options/params/task` - Task configuration (templateName, dates, accounts, fields)
+- `options/params/task` - Task configuration (taskId, templateName, dates, accounts, fields)
 - `accessToken/apiKey` - Token xác thực
 - `userId` - User ID cho database writes
-- `task_logger` - Logger instance
+- `task_logger` - Logger instance. Chứa `task_logger.taskId` và các phương thức `.info()`, `.error()`.
 - `writeData` - Flag bật/tắt ghi database
 
 **Tham khảo**:
