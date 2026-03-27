@@ -6,7 +6,8 @@ import {
   handleGetTaskHistory, 
   handleDeleteTaskHistory,
   handleInitiateTask, handleExecuteTask,
-  handleGetTaskParams, handleGetTaskStatusByQuery, handleStopTask
+  handleGetTaskParams, handleGetTaskStatusByQuery, handleStopTask,
+  handleGetTaskLogs
 } from '../controllers/task.controller.js';
 
 const router = Router();
@@ -55,5 +56,8 @@ router.get(
 
 // POST /api/task/stop/:taskId
 router.post('/stop/:taskId', handleStopTask);
+
+// GET /api/v1/task/logs/:taskId
+router.get('/logs/:taskId', handleGetTaskLogs);
 
 export default router;

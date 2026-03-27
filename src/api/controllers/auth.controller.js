@@ -6,14 +6,23 @@ import { authService } from '../../services/auth/auth.service.js';
  */
 export const handleRegister = async (req, res, next) => {
   try {
-    const { username, email, password } = req.body;
+    const { username, email, password, phone } = req.body;
 
-    // 1. Kiểm tra tồn tại
+    // 1. Kiểm tra tồn tại (Username, Email hoặc Phone)
     const existingUser = await prisma.user.findFirst({
-      where: { OR: [{ username: username }, { email: email }] },
+      where: { 
+        OR: [
+          { username: username }, 
+          { email: email },
+          { phone: phone }
+        ] 
+      },
     });
     if (existingUser) {
-      return res.status(409).json({ message: 'Username hoặc Email đã tồn tại' });
+        let conflictField = 'Username';
+        if (existingUser.email === email) conflictField = 'Email';
+        if (existingUser.phone === phone) conflictField = 'Số điện thoại';
+        return res.status(409).json({ message: `${conflictField} đã tồn tại` });
     }
 
     // 2. Băm mật khẩu và tạo user
@@ -22,6 +31,7 @@ export const handleRegister = async (req, res, next) => {
       data: {
         username,
         email,
+        phone,
         password: hashedPassword,
         settings: {},
       },

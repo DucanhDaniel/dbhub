@@ -39,8 +39,8 @@ services:
   redis:
     container_name: opendb_redis
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
+    # ports:
+    #   - "6379:6379"
     volumes:
       - opendb_redis_data:/data
     command: redis-server --requirepass ${REDIS_PASSWORD}

@@ -160,3 +160,29 @@ export const handleStopTask = async (req, res, next) => {
     next(error);
   }
 };
+
+/**
+ * [GET] /api/v1/task/logs/:taskId
+ * Lấy danh sách logs của task. Admin xem được tất cả, User chỉ xem được của chính mình.
+ */
+export const handleGetTaskLogs = async (req, res, next) => {
+  try {
+    const { userId, role } = req.user;
+    const { taskId } = req.params;
+    const isAdmin = role === 'ADMIN';
+
+    const logs = await taskService.getTaskLogs(userId, taskId, isAdmin);
+
+    res.status(200).json(logs);
+
+  } catch (error) {
+    logger.error(`Lỗi khi lấy task logs cho ${req.params.taskId}:`, error);
+    if (error.message.includes("Không tìm thấy") || error.message.includes("không có quyền")) {
+      return res.status(error.message.includes("Không tìm thấy") ? 404 : 403).json({ 
+        success: false, 
+        message: error.message 
+      });
+    }
+    next(error);
+  }
+};
