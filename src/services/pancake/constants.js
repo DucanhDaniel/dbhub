@@ -27,7 +27,8 @@ export const POSCAKE_REPORT_TEMPLATES_STRUCTURE = [
             ],
             "02. Thời gian & Trạng thái": [
               { id: "inserted_at", label: "created_at" },
-              { id: "inserted_at", label: "created_date" }, 
+              { id: "inserted_at_vn", label: "inserted_at_vn" },
+              { id: "inserted_at", label: "created_date" },
               { id: "updated_at", label: "updated_at" },
               { id: "status", label: "status_code" },
               { id: "status_name", label: "status_name" },

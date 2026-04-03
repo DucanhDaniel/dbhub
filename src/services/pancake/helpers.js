@@ -74,6 +74,18 @@ export function processPoscakeRow(rawRow, config, selectedFields, maps, itemInde
             value = total - (rawRow.total_discount || 0) + (rawRow.shipping_fee || 0);
             break;
         case "item_count": value = (rawRow.items || []).length; break;
+        case "inserted_at_vn": {
+            const utcDateStr = getNestedValue('inserted_at');
+            if (utcDateStr) {
+              const dateObj = new Date(utcDateStr);
+              // Cộng thêm 7 tiếng (7 * 60 * 60 * 1000 miliseconds)
+              const vnDateObj = new Date(dateObj.getTime() + (7 * 60 * 60 * 1000));
+              value = format(vnDateObj, "yyyy-MM-dd HH:mm:ss");
+            } else {
+              value = '';
+            }
+            break;
+        }
         case "item_names": 
             value = (rawRow.items || []).map(item => `${item.variation_info?.name || 'N/A'} (x${item.quantity})`).join('; '); 
             break;

@@ -139,7 +139,7 @@ const TYPE_CONFIG = {
     "paid_time", "rts_time", "shipped_time", "delivered_time", "completed_time",
     "cancelled_time", "updated_time", "rts_sla_time", "tts_sla_time", "delivery_sla_time",
     "cancel_sla_time", "auto_cancel_time", "statement_time", "order_create_time", "order_update_time",
-    "transaction_time", "create_time", "delivery_time"
+    "transaction_time", "create_time", "delivery_time", "inserted_at_vn"
 
   ]),
   JSON: new Set([
@@ -459,7 +459,7 @@ const TEMPLATE_MAP = {
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "stat_time_day", "item_group_id"],
     insightDateKey: ["start_date", "end_date"],
     filter_spend: false, // Trong logic của GMV detail đã có sẵn lọc cost để tối ưu xử lý
-    batchSize: 1000
+    batchSize: 500
   },
 
   "GMV Campaign / Creative Detail": {
@@ -467,7 +467,7 @@ const TEMPLATE_MAP = {
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "item_group_id", "item_id"],
     insightDateKey: ["start_date", "end_date"],
     filter_spend: false, // Trong logic của GMV detail đã có sẵn lọc cost để tối ưu xử lý
-    batchSize: 1000
+    batchSize: 500
   },
 
   "GMV Product Campaign Performance": {
@@ -475,7 +475,7 @@ const TEMPLATE_MAP = {
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
     filter_spend: false,
-    batchSize: 1000
+    batchSize: 500
   },
 
   "GMV All Campaign Performance": {
@@ -483,7 +483,7 @@ const TEMPLATE_MAP = {
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
     filter_spend: false,
-    batchSize: 1000
+    batchSize: 500
   },
 
   "GMV Live Campaign Performance": {
@@ -788,29 +788,39 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
   const sanitizedData = dataRows.map((row, index) => _transformAndSanitizeRow(row, index + 1, userId));
 
   // 4. Lọc dữ liệu rác
+  const initialCount = sanitizedData.length;
   let filteredData = sanitizedData;
 
   // 4.A Cải tiến: Lọc bỏ những dòng báo cáo mà TẤT CẢ các chỉ số đo lường (int, float, decimal) đều bằng 0.
   // Điều này giúp loại bỏ triệt để các dòng rác (vd: ngày không có impression, click hay cost nào)
+
+  // Xác định các cột số có trong dữ liệu để in debug
+  const sampleRow = sanitizedData[0] || {};
+  const numericColumns = Object.keys(sampleRow).filter(key =>
+    TYPE_CONFIG.FLOAT.has(key) || TYPE_CONFIG.INTEGER.has(key) || TYPE_CONFIG.DECIMAL.has(key)
+  );
+
+  if (numericColumns.length > 0) {
+    console.log(`DB Writer (${templateName}): Đang lọc các row dựa trên metrics: ${numericColumns.join(', ')}`);
+  }
+
   filteredData = filteredData.filter(row => {
     let hasNumericField = false;
     let hasNonZeroMetric = false;
 
-    // Duyệt qua tất cả property của dòng hiện tại
-    for (const key of Object.keys(row)) {
-      if (TYPE_CONFIG.FLOAT.has(key) || TYPE_CONFIG.INTEGER.has(key) || TYPE_CONFIG.DECIMAL.has(key)) {
-        hasNumericField = true;
-        const val = row[key];
-        // Nếu giá trị là số và khác 0 (có thể là số dương hoặc âm)
-        if (typeof val === 'number' && val !== 0) {
-          hasNonZeroMetric = true;
-          break; // Chỉ cần 1 metric khác 0 là đủ điều kiện giữ lại
-        }
-        // Trường hợp DECIMAL lưu dưới dạng string
-        if (typeof val === 'string' && parseFloat(val) !== 0 && !isNaN(parseFloat(val))) {
-          hasNonZeroMetric = true;
-          break;
-        }
+    // Duyệt qua các cột số đã xác định
+    for (const key of numericColumns) {
+      hasNumericField = true;
+      const val = row[key];
+      // Nếu giá trị là số và khác 0 (có thể là số dương hoặc âm)
+      if (typeof val === 'number' && val !== 0) {
+        hasNonZeroMetric = true;
+        break; // Chỉ cần 1 metric khác 0 là đủ điều kiện giữ lại
+      }
+      // Trường hợp DECIMAL lưu dưới dạng string
+      if (typeof val === 'string' && parseFloat(val) !== 0 && !isNaN(parseFloat(val))) {
+        hasNonZeroMetric = true;
+        break;
       }
     }
 
@@ -821,6 +831,11 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
 
     return true; // Giữ lại
   });
+
+  const filteredOutCount = initialCount - filteredData.length;
+  if (filteredOutCount > 0) {
+    console.log(`DB Writer (${templateName}): Filtered out ${filteredOutCount} junk rows (all metrics were zero).`);
+  }
 
   // 4.B Lọc riêng theo spend (vẫn giữ logic cũ nếu template đòi hỏi)
   if (config.filter_spend) {

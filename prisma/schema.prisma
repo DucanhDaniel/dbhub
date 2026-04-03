@@ -2196,6 +2196,7 @@ model POS_BasicReport {
   // --- 02. Thời gian & Trạng thái ---
   created_at          DateTime? 
   created_date        String?   
+  inserted_at_vn     DateTime?   
   updated_at          DateTime?
   status_code         Int?      
   status_name         String?

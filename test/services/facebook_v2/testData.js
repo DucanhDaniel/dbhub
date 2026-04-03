@@ -2,7 +2,7 @@ const ACCOUNTS = [
     { id: "act_948290596967304", name: "t" },
     // { id: "act_650248897235348", name: "d" },
 ];
-const START_DATE = "2025-12-31";
+const START_DATE = "2025-12-01";
 const END_DATE = "2025-12-31";
 
 export const FACEBOOK_V2_TEST_CASES = [

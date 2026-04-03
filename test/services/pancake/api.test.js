@@ -92,6 +92,7 @@ describe('E2E Flow: Setup Fixed User -> Run Task', () => {
           startDate: "2023-10-01",
           endDate: "2023-10-03",
           selectedFields: [
+            "inserted_at_vn",
             "is_primary_row",
             "id",
             "display_id",

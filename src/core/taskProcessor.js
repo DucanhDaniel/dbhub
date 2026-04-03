@@ -38,7 +38,8 @@ export const processJobWorker = async (job) => {
   const taskId = task.taskId;
   console.log(`Worker bắt đầu xử lý task ${taskId} cho user ${userId}...`);
 
-  const task_logger = new TaskLogger(userId, taskId);
+  const moduleName = task.taskType.includes('_') ? task.taskType.split('_')[0].toLowerCase() : 'general';
+  const task_logger = new TaskLogger(userId, taskId, moduleName);
   task_logger.info(`Khởi tạo task logger thành công!`);
 
   try {

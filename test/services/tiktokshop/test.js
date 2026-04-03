@@ -1,10 +1,14 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+dotenv.config();
+dotenv.config({ path: '.env.tokens' });
+
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-import { refreshTiktokShopToken, getAuthorizedShops, getAllTiktokProductIds } from "../../../src/services/tiktokshop/api.js";
-import { processTiktokShopJob } from "../../../src/services/tiktokshop/index.js";
+// Dynamically import TikTokShop modules after env vars are loaded
+const { refreshTiktokShopToken, getAuthorizedShops, getAllTiktokProductIds } = await import("../../../src/services/tiktokshop/api.js");
+const { processTiktokShopJob } = await import("../../../src/services/tiktokshop/index.js");
 
 // Get current directory for ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -34,23 +38,23 @@ async function writeSampleData(filename, data, mode = 'FILE', templateName = nul
     const filepath = path.join(SAMPLE_DATA_DIR, filename);
     fs.writeFileSync(filepath, JSON.stringify(data, null, 2), 'utf8');
     console.log(`💾 Saved sample data to FILE: ${filepath}`);
-  } 
+  }
   else if (mode === 'DB') {
     // Mode 2: Ghi vào database
     if (!templateName || !userId) {
       console.error('❌ Mode DB requires templateName and userId');
       return;
     }
-    
+
     const { writeDataToDatabase } = await import('../../../src/db/dataWriter.js');
-    
+
     console.log(`💾 Writing sample data to DATABASE...`);
     console.log(`   Template: ${templateName}`);
     console.log(`   User ID: ${userId}`);
     console.log(`   Rows: ${data.length}`);
-    
+
     const result = await writeDataToDatabase(templateName, data, userId);
-    
+
     if (result.success) {
       console.log(`✅ Successfully wrote ${result.count} rows to database`);
     } else {
@@ -107,17 +111,17 @@ async function testOrderProcessorFullData() {
         name: "Caraluna Jewelry",
       }]
     },
-    startDate: "2025-08-01", 
+    startDate: "2025-08-01",
     endDate: "2025-12-07",
     selectedFields: [
-"Row Index", "Order ID", "Order Status", "Order Type", "shop_name", 
-"Created Time", "Paid Time", "RTS Time", "Shipped Time", "Delivered Time", 
-"Completed Time", "Cancelled Time", "Updated Time", "RTS SLA Time", "TTS SLA Time", "Delivery SLA Time", "Cancel SLA Time", "Auto Cancel Time", "Currency", "Total Amount", 
-"Sub Total", "Order Original Price", "Payment Method", "Is COD?", "Shipping Fee", "Original Shipping Fee", "Tax Amount", "Product Tax", "Shipping Tax", "Small Order Fee", 
-"Retail Delivery Fee", "Insurance Fee", "Seller Discount", "Platform Discount", "Shipping Seller Discount", "Shipping Platform Discount", "Fulfillment Type", "Delivery Type", "Delivery Option", "Shipping Provider", 
-"Tracking Number", "Warehouse ID", "Buyer UID", "Buyer Name", "Buyer Message", "Recipient Name", "Recipient Phone", "Full Address", "Postal Code", "Region/State", 
-"City/Town", "District", "Product Name", "SKU Name", "Seller SKU", "Quantity", "Item Status", "Item Sale Price", "Item Original Price", "Item Platform Disc.", 
-"Item Seller Disc.", "Product ID", "SKU ID", "Package ID", "Package Status", "Item Cancel Reason", "SKU Image (H.ảnh)"
+      "Row Index", "Order ID", "Order Status", "Order Type", "shop_name",
+      "Created Time", "Paid Time", "RTS Time", "Shipped Time", "Delivered Time",
+      "Completed Time", "Cancelled Time", "Updated Time", "RTS SLA Time", "TTS SLA Time", "Delivery SLA Time", "Cancel SLA Time", "Auto Cancel Time", "Currency", "Total Amount",
+      "Sub Total", "Order Original Price", "Payment Method", "Is COD?", "Shipping Fee", "Original Shipping Fee", "Tax Amount", "Product Tax", "Shipping Tax", "Small Order Fee",
+      "Retail Delivery Fee", "Insurance Fee", "Seller Discount", "Platform Discount", "Shipping Seller Discount", "Shipping Platform Discount", "Fulfillment Type", "Delivery Type", "Delivery Option", "Shipping Provider",
+      "Tracking Number", "Warehouse ID", "Buyer UID", "Buyer Name", "Buyer Message", "Recipient Name", "Recipient Phone", "Full Address", "Postal Code", "Region/State",
+      "City/Town", "District", "Product Name", "SKU Name", "Seller SKU", "Quantity", "Item Status", "Item Sale Price", "Item Original Price", "Item Platform Disc.",
+      "Item Seller Disc.", "Product ID", "SKU ID", "Package ID", "Package Status", "Item Cancel Reason", "SKU Image (H.ảnh)"
     ]
   };
 
@@ -129,12 +133,12 @@ async function testOrderProcessorFullData() {
     // Uncomment below to test with real API
     const result = await processTiktokShopJob(
       testParams,
-      ACCESS_TOKEN, 
+      ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
       true
     );
-    
+
     console.log('✅ Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
@@ -170,11 +174,11 @@ async function testOrderProcessor1Row1Order() {
         name: "Caraluna Jewelry",
       }]
     },
-    startDate: "2025-08-01", 
+    startDate: "2025-08-01",
     endDate: "2025-12-07",
     selectedFields: [
-"Order ID", "Status", "Order Type", "Buyer UID", "Item Summary (Tóm tắt SP)", "Created Time", "Paid Time", "Shipped Time", "Delivered Time", "Completed Time", 
-"Total Amount", "Product Original Price", "Shipping Fee", "Seller Discount", "Platform Discount", "Payment Method"
+      "Order ID", "Status", "Order Type", "Buyer UID", "Item Summary (Tóm tắt SP)", "Created Time", "Paid Time", "Shipped Time", "Delivered Time", "Completed Time",
+      "Total Amount", "Product Original Price", "Shipping Fee", "Seller Discount", "Platform Discount", "Payment Method"
     ]
   };
 
@@ -186,12 +190,12 @@ async function testOrderProcessor1Row1Order() {
     // Uncomment below to test with real API
     const result = await processTiktokShopJob(
       testParams,
-      ACCESS_TOKEN, 
+      ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
       true
     );
-    
+
     console.log('✅ Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
@@ -227,10 +231,10 @@ async function testOrderProcessor1Row1Prod() {
         name: "Caraluna Jewelry",
       }]
     },
-    startDate: "2025-08-01", 
+    startDate: "2025-08-01",
     endDate: "2025-12-07",
     selectedFields: [
-"Row Index", "Product Name", "SKU Name", "Seller SKU", "Quantity", "Item Sale Price", "Item Status", "Order ID", "Status", "Created Time", "Total Amount"    ]
+      "Row Index", "Product Name", "SKU Name", "Seller SKU", "Quantity", "Item Sale Price", "Item Status", "Order ID", "Status", "Created Time", "Total Amount"]
   };
 
   try {
@@ -241,12 +245,12 @@ async function testOrderProcessor1Row1Prod() {
     // Uncomment below to test with real API
     const result = await processTiktokShopJob(
       testParams,
-      ACCESS_TOKEN, 
+      ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
       true
     );
-    
+
     console.log('✅ Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
@@ -304,20 +308,20 @@ async function testSettlementProcessor() {
     console.log('\n⚠️  Note: This will make real API calls if you have valid credentials.');
     console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
 
-    
+
     const result = await processTiktokShopJob(
       testParams,
-      ACCESS_TOKEN, 
+      ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      true 
+      true
     );
 
     console.log('✅ Settlement Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleData: result.data.slice(0, 2) 
+      sampleData: result.data.slice(0, 2)
     });
 
     // Display all fields from first row
@@ -352,10 +356,10 @@ async function testTransactionByOrderProcessor() {
     startDate: "2025-08-01",
     endDate: "2025-12-31",
     selectedFields: [
-"Order ID", "SKU ID", "Statement ID", "shop_name", "Product Name", "SKU Name", "Quantity", "Order Create Time", "Order Update Time", "Currency", 
-"Settlement Amount", "Revenue Amount", "Shipping Cost Amount", "Fee & Tax Amount", "Subtotal Before Disc.", "Seller Discount", "Refund Subtotal Before Disc.", "Refund Seller Discount", "Actual Shipping Fee", "Shipping Fee Discount", 
-"Customer Paid Shipping", "Return Shipping Fee", "Platform Shipping Disc.", "Seller Shipping Disc.", "Platform Commission", "Affiliate Commission", "Transaction Fee", "SFP Service Fee", "Free Shipping Fee", "Commission Adjustment", 
-"VAT Amount", "WHT Amount"
+      "Order ID", "SKU ID", "Statement ID", "shop_name", "Product Name", "SKU Name", "Quantity", "Order Create Time", "Order Update Time", "Currency",
+      "Settlement Amount", "Revenue Amount", "Shipping Cost Amount", "Fee & Tax Amount", "Subtotal Before Disc.", "Seller Discount", "Refund Subtotal Before Disc.", "Refund Seller Discount", "Actual Shipping Fee", "Shipping Fee Discount",
+      "Customer Paid Shipping", "Return Shipping Fee", "Platform Shipping Disc.", "Seller Shipping Disc.", "Platform Commission", "Affiliate Commission", "Transaction Fee", "SFP Service Fee", "Free Shipping Fee", "Commission Adjustment",
+      "VAT Amount", "WHT Amount"
     ]
   };
 
@@ -364,20 +368,20 @@ async function testTransactionByOrderProcessor() {
     console.log('\n⚠️  Note: This will make real API calls and may take several minutes.');
     console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
 
-    
+
     const result = await processTiktokShopJob(
       testParams,
       ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      true 
+      true
     );
 
     console.log('✅ Transaction by Order Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleData: result.data.slice(0, 2) 
+      sampleData: result.data.slice(0, 2)
     });
 
     // Display all fields from first row
@@ -412,9 +416,9 @@ async function testPriceDetailProcessor() {
     startDate: "2025-08-01",
     endDate: "2025-12-31",
     selectedFields: [
-"Order ID", "shop_name", "Currency", "Total Amount", "Payment Amount", "Net Price Amount", "SKU List Price", "SKU Sale Price", "Sub Total", "Seller Discount (Subtotal)", 
-"Platform Discount (Subtotal)", "Voucher Deduction Seller", "Voucher Deduction Platform", "Tax Amount", "Tax Rate", "Subtotal Tax Amount", "Original Shipping Fee", "Shipping Fee", "Shipping Seller Discount", "Shipping Platform Discount", 
-"Shipping Platform Voucher Discount", "COD Fee", "COD Fee Net Amount", "Gift Original Price", "Gift Net Price"
+      "Order ID", "shop_name", "Currency", "Total Amount", "Payment Amount", "Net Price Amount", "SKU List Price", "SKU Sale Price", "Sub Total", "Seller Discount (Subtotal)",
+      "Platform Discount (Subtotal)", "Voucher Deduction Seller", "Voucher Deduction Platform", "Tax Amount", "Tax Rate", "Subtotal Tax Amount", "Original Shipping Fee", "Shipping Fee", "Shipping Seller Discount", "Shipping Platform Discount",
+      "Shipping Platform Voucher Discount", "COD Fee", "COD Fee Net Amount", "Gift Original Price", "Gift Net Price"
     ]
   };
 
@@ -423,20 +427,20 @@ async function testPriceDetailProcessor() {
     console.log('\n⚠️  Note: This will make real API calls.');
     console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
 
-    
+
     const result = await processTiktokShopJob(
       testParams,
       ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      true 
+      true
     );
 
     console.log('✅ Price Detail Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleData: result.data.slice(0, 2) 
+      sampleData: result.data.slice(0, 2)
     });
 
     // Display all fields from first row
@@ -489,20 +493,20 @@ async function testTransactionAggregateProcessor() {
     console.log('\n⚠️  Note: This will make real API calls.');
     console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
 
-    
+
     const result = await processTiktokShopJob(
       testParams,
       ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      true 
+      true
     );
 
     console.log('✅ Transaction Aggregate Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleData: result.data.slice(0, 2) 
+      sampleData: result.data.slice(0, 2)
     });
 
     // Display all fields from first row
@@ -547,14 +551,14 @@ async function testTransactionByStatementProcessor() {
     startDate: "2025-08-01",
     endDate: "2025-12-31",
     selectedFields: [
-"Statement ID", "Order ID", "SKU ID", "Transaction ID", "shop_name", "Transaction Type", "Transaction Time", "Order Create Time", "Currency", "Settlement Amount", 
-"Revenue Amount", "Shipping Cost Amount", "Fee & Tax Amount", "Adjustment Amount", "Subtotal Before Disc.", "Refund Subtotal Before Disc.", "Seller Discount", "Seller Discount Refund", "COD Service Fee", "Refund COD Service Fee", 
-"Actual Shipping Fee", "Shipping Fee Discount", "Customer Paid Shipping", "Return Shipping Fee", "Replacement Shipping Fee", "Exchange Shipping Fee", "Signature Confirmation Fee", "Shipping Insurance Fee", "Return Shipping Label Fee", "Seller Self Shipping Fee", 
-"Return Shipping Paid by Buyer", "Failed Delivery Subsidy", "Free Shipping Fee", "Free Return Subsidy", "Platform Commission", "Referral Fee", "Refund Admin Fee", "Transaction Fee", "Credit Card Handling Fee", "Affiliate Commission", 
-"Affiliate Com. Before PIT", "Affiliate Partner Com.", "Affiliate Ads Com.", "SFP Service Fee", "Live Specials Fee", "Bonus Cashback Fee", "Mall Service Fee", "Voucher Xtra Fee", "Flash Sales Fee", "Cofunded Promotion Fee", 
-"Pre-order Fee", "TSP Commission", "DT Handling Fee", "EPR POB Fee", "Fee Per Item Sold", "Seller Paylater Fee", "Cofunded Creator Bonus", "Dynamic Commission", "External Affiliate Fee", "VN Fix Infrastructure Fee", 
-"Affiliate Com. Deposit", "Affiliate Com. Release", "Tap Shop Ads Com.", "Shipping Guarantee Fee", "Installation Service Fee", "Campaign Resource Fee", "VAT Amount", "Import VAT", "Customs Duty", "Customs Clearance", 
-"SST Amount", "GST Amount", "IVA Amount", "ISR Amount", "Anti-dumping Duty", "Local VAT", "PIT Amount"
+      "Statement ID", "Order ID", "SKU ID", "Transaction ID", "shop_name", "Transaction Type", "Transaction Time", "Order Create Time", "Currency", "Settlement Amount",
+      "Revenue Amount", "Shipping Cost Amount", "Fee & Tax Amount", "Adjustment Amount", "Subtotal Before Disc.", "Refund Subtotal Before Disc.", "Seller Discount", "Seller Discount Refund", "COD Service Fee", "Refund COD Service Fee",
+      "Actual Shipping Fee", "Shipping Fee Discount", "Customer Paid Shipping", "Return Shipping Fee", "Replacement Shipping Fee", "Exchange Shipping Fee", "Signature Confirmation Fee", "Shipping Insurance Fee", "Return Shipping Label Fee", "Seller Self Shipping Fee",
+      "Return Shipping Paid by Buyer", "Failed Delivery Subsidy", "Free Shipping Fee", "Free Return Subsidy", "Platform Commission", "Referral Fee", "Refund Admin Fee", "Transaction Fee", "Credit Card Handling Fee", "Affiliate Commission",
+      "Affiliate Com. Before PIT", "Affiliate Partner Com.", "Affiliate Ads Com.", "SFP Service Fee", "Live Specials Fee", "Bonus Cashback Fee", "Mall Service Fee", "Voucher Xtra Fee", "Flash Sales Fee", "Cofunded Promotion Fee",
+      "Pre-order Fee", "TSP Commission", "DT Handling Fee", "EPR POB Fee", "Fee Per Item Sold", "Seller Paylater Fee", "Cofunded Creator Bonus", "Dynamic Commission", "External Affiliate Fee", "VN Fix Infrastructure Fee",
+      "Affiliate Com. Deposit", "Affiliate Com. Release", "Tap Shop Ads Com.", "Shipping Guarantee Fee", "Installation Service Fee", "Campaign Resource Fee", "VAT Amount", "Import VAT", "Customs Duty", "Customs Clearance",
+      "SST Amount", "GST Amount", "IVA Amount", "ISR Amount", "Anti-dumping Duty", "Local VAT", "PIT Amount"
     ]
   };
 
@@ -563,20 +567,20 @@ async function testTransactionByStatementProcessor() {
     console.log('\n⚠️  Note: This will make real API calls and may take several minutes.');
     console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
 
-    
+
     const result = await processTiktokShopJob(
       testParams,
       ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      true 
+      true
     );
 
     console.log('✅ Transaction by Statement Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleData: result.data.slice(0, 2) 
+      sampleData: result.data.slice(0, 2)
     });
 
     // Display all fields from first row
@@ -611,8 +615,8 @@ async function testShopPerformanceProcessor() {
     startDate: "2025-11-01",
     endDate: "2025-12-31",
     selectedFields: [
-"Start Date", "End Date", "shop_name", "GMV Amount", "GMV Currency", "Refund Amount", "Avg Order Value", "Orders", "SKU Orders", "Units Sold", 
-"Buyers", "Cancellations & Returns", "Product Impressions", "Product Page Views", "Avg Product Page Visitors"
+      "Start Date", "End Date", "shop_name", "GMV Amount", "GMV Currency", "Refund Amount", "Avg Order Value", "Orders", "SKU Orders", "Units Sold",
+      "Buyers", "Cancellations & Returns", "Product Impressions", "Product Page Views", "Avg Product Page Visitors"
     ]
   };
 
@@ -621,20 +625,20 @@ async function testShopPerformanceProcessor() {
     console.log('\n⚠️  Note: This will make real API calls.');
     console.log('⚠️  To skip real API test, press Ctrl+C now.\n');
 
-    
+
     const result = await processTiktokShopJob(
       testParams,
       ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      true 
+      true
     );
 
     console.log('✅ Shop Performance Processor Result:', {
       status: result.status,
       rowCount: result.newRows,
       message: result.message,
-      sampleData: result.data.slice(0, 2) 
+      sampleData: result.data.slice(0, 2)
     });
 
     // Display all fields from first row
@@ -669,9 +673,9 @@ async function testProductPerformanceProcessor() {
     startDate: "2025-11-01",
     endDate: "2025-12-31",
     selectedFields: [
-"Product Name", "Product ID", "SKU ID", "shop_name", "Start Date", "End Date", "GMV Amount", "GMV Currency", "Orders", "Units Sold", 
-"Impressions", "Page Views", "Click Through Rate", "Avg Page Visitors", "GMV (Live)", "Units Sold (Live)", "Impressions (Live)", "Page Views (Live)", "CTR (Live)", "GMV (Video)", 
-"Units Sold (Video)", "Impressions (Video)", "Page Views (Video)", "CTR (Video)", "GMV (Shopping Center)", "Units Sold (Shopping Center)", "Impressions (Shopping Center)", "Page Views (Shopping Center)", "CTR (Shopping Center)"
+      "Product Name", "Product ID", "SKU ID", "shop_name", "Start Date", "End Date", "GMV Amount", "GMV Currency", "Orders", "Units Sold",
+      "Impressions", "Page Views", "Click Through Rate", "Avg Page Visitors", "GMV (Live)", "Units Sold (Live)", "Impressions (Live)", "Page Views (Live)", "CTR (Live)", "GMV (Video)",
+      "Units Sold (Video)", "Impressions (Video)", "Page Views (Video)", "CTR (Video)", "GMV (Shopping Center)", "Units Sold (Shopping Center)", "Impressions (Shopping Center)", "Page Views (Shopping Center)", "CTR (Shopping Center)"
     ]
   };
 
@@ -686,7 +690,7 @@ async function testProductPerformanceProcessor() {
       ACCESS_TOKEN,
       'test_user_id',
       mockLogger,
-      true 
+      true
     );
 
     console.log('✅ Product Performance Processor Result:', {
@@ -764,10 +768,10 @@ async function testEnvironmentVariables() {
 
 async function testGetAllTiktokProductIds() {
   let shopInfo = {
-        id: "7494888844653660383",
-        name: "Caraluna Jewelry",
-      }
-  let result  = getAllTiktokProductIds(shopInfo, ACCESS_TOKEN, mockLogger);
+    id: "7494888844653660383",
+    name: "Caraluna Jewelry",
+  }
+  let result = getAllTiktokProductIds(shopInfo, ACCESS_TOKEN, mockLogger);
 
   console.log(result);
 }
@@ -777,10 +781,10 @@ async function testGetAllTiktokProductIds() {
   console.log('🚀 Starting TikTok Shop Module Tests...\n');
 
   // await testEnvironmentVariables();
-  // await test_getShopCipher();
+  await test_getShopCipher();
   // await testTemplateConfig();
   await testRefreshToken();
-  // await testOrderProcessorFullData(); // ok
+  await testOrderProcessorFullData(); // ok
   // await testOrderProcessor1Row1Order(); // ok
   // await testOrderProcessor1Row1Prod(); // ok
   // await testSettlementProcessor(); //ok
