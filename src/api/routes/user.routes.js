@@ -14,6 +14,7 @@ import {
   handleUpdateSettings,
   handleGetSingleSetting,
   handleSetSingleSetting,
+  handleDeleteSingleSetting,
 } from '../controllers/user.settings.controller.js';
 
 const router = Router();
@@ -53,6 +54,13 @@ router.post(
   '/settings/:key',
   validate(singleKeySchema),
   handleSetSingleSetting
+);
+
+// DELETE /api/v1/users/settings/:key
+router.delete(
+  '/settings/:key',
+  validate(singleKeySchema),
+  handleDeleteSingleSetting
 );
 
 export default router;
