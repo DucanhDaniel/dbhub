@@ -4,7 +4,7 @@ import prisma from '../../../src/db/client.js';
 import { authService } from '../../../src/services/auth/auth.service.js';
 import { initializeWorker, taskQueue } from '../../../src/core/jobQueue.js';
 import logger from '../../../src/utils/logger.js';
-import { TEST_USER, POSCAKE_TEST_CASES } from '../pancake/testData.js';
+import { TEST_USER, POSCAKE_TEST_CASES } from '../poscake/testData.js';
 
 const app = createApiServer();
 
@@ -40,7 +40,7 @@ describe('Pancake POS Schedule Execution Flow (E2E)', () => {
             // await prisma.taskMetric.deleteMany({ where: { userId } });
             // await prisma.taskSchedule.deleteMany({ where: { userId } });
         }
-        
+
         await taskQueue.close();
         if (worker) await worker.close();
         await prisma.$disconnect();
@@ -48,9 +48,9 @@ describe('Pancake POS Schedule Execution Flow (E2E)', () => {
 
     test.each(POSCAKE_TEST_CASES)('Should create a schedule and verify it triggers a COMPLETED task: $name', async (testCase) => {
         const scheduleName = `Auto Test ${testCase.name} ${Date.now()}`;
-        
+
         console.log(`[${new Date().toISOString()}] Creating schedule for: ${testCase.name}`);
-        
+
         const today = new Date().toISOString().split('T')[0];
         const params = {
             ...testCase.params,
@@ -63,20 +63,20 @@ describe('Pancake POS Schedule Execution Flow (E2E)', () => {
             .set('Authorization', `Bearer ${token}`)
             .send({
                 name: scheduleName,
-                cronExpression: "* * * * *", 
+                cronExpression: "* * * * *",
                 timezone: "Asia/Ho_Chi_Minh",
                 taskData: {
                     taskType: testCase.taskType,
                     params: params
                 }
             });
-        
+
         expect(createRes.statusCode).toBe(201);
         const scheduleId = createRes.body.id;
         console.log("Schedule Created ID:", scheduleId);
 
         let triggeredTask = null;
-        const maxRetries = 14; 
+        const maxRetries = 14;
         console.log("⏳ Waiting for Scheduler trigger (Max 70s)...");
 
         for (let i = 0; i < maxRetries; i++) {
@@ -115,6 +115,6 @@ describe('Pancake POS Schedule Execution Flow (E2E)', () => {
         expect(status).toBe('COMPLETED');
         console.log(`✅ Schedule Flow Passed: ${testCase.name}`);
 
-    }, 300000); 
+    }, 300000);
 
 });
