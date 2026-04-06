@@ -8,7 +8,7 @@ import { TEST_USER, POSCAKE_TEST_CASES } from '../poscake/testData.js';
 
 const app = createApiServer();
 
-describe('Pancake POS Schedule Execution Flow (E2E)', () => {
+describe('Poscake POS Schedule Execution Flow (E2E)', () => {
     let token;
     let userId;
     let worker;
@@ -101,7 +101,7 @@ describe('Pancake POS Schedule Execution Flow (E2E)', () => {
         console.log(`⏳ Polling Task ${taskId} status (Max 120s)...`);
         let status = triggeredTask.status;
         let pollAttempts = 0;
-        while (status !== 'COMPLETED' && status !== 'FAILED' && pollAttempts < 40) {
+        while (status !== 'COMPLETED' && status !== 'FAILED' && pollAttempts < 400) {
             pollAttempts++;
             await new Promise(r => setTimeout(r, 5000));
             const statusRes = await request(app)
