@@ -44,6 +44,7 @@ jobs:
           echo "BATCH_SERVER_URL=http://facebook_batch_request_server:8010/batch" >> .env
           echo "ACCESS_TOKEN_EXPIRATION=15m" >> .env
           echo "REFRESH_TOKEN_EXPIRATION=7d" >> .env
+          echo "PANCAKE_USER_TOKEN=${{ secrets.PANCAKE_USER_TOKEN }}" >> .env
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3

@@ -1,22 +1,22 @@
-name: Test Pancake Module
+name: Test Poscake Module
 
 on:
   push:
     branches: [ "main" ]
     paths:
-      - 'src/services/pancake/**'
-      - 'test/services/pancake/**'
+      - 'src/services/poscake/**'
+      - 'test/services/poscake/**'
       - '.github/workflows/**'
   pull_request:
     branches: [ "main" ]
     paths:
-      - 'src/services/pancake/**'
+      - 'src/services/poscake/**'
   workflow_dispatch:
 
 jobs:
   run-test:
     uses: ./.github/workflows/initialize_environment.yml
     with:
-      module_name: "Pancake"
-      test_path: "test/services/pancake"
+      module_name: "Poscake"
+      test_path: "test/services/poscake"
     secrets: inherit

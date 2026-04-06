@@ -1,115 +1,115 @@
-import { POSCAKE_REPORT_TEMPLATES_STRUCTURE } from './constants.js';
-import { getWarehouseMap, getProductMap, getUserMap } from './api.js';
+import { getPancakeTemplateConfigByName } from './helpers.js';
+import { getPageToken } from './api.js';
+import { processStandardReport } from './processors/pancake_report.js';
+import { processFullReport } from './processors/pancake_full.js';
 import { writeDataToDatabase } from '../../db/dataWriter.js';
-
-// Import các processors (Công nhân xử lý từng loại báo cáo)
-import { processBasicReport } from './processors/basic.js';
-import { processFlattenedReport } from './processors/flattened.js';
-// import { processAnalyticsReport } from './processors/analytics.js';
+import fs from 'fs';
+import path from 'path';
 
 /**
- * Main dispatcher for all Poscake-related tasks.
- * * @param {object} options - Task params (chứa templateName, startDate, endDate, shopId, selectedFields...).
- * @param {string} apiKey - Poscake API Key.
- * @param {string} userId - ID của user sở hữu task.
- * @param {object} task_logger - Instance của TaskLogger để ghi log.
- * @param {boolean} writeData - Cờ cho phép ghi vào DB (Mặc định true).
- * @returns {Promise<object>} - { status, newRows }.
+ * Main dispatcher for Pancake jobs.
+ * @param {object} params - { templateName, startDate, endDate, pageIds, pageNames, selectedFields, ... }
+ * @param {string} userToken - Pancake User Token.
+ * @param {string} userId - User ID for logging.
+ * @param {object} task_logger - Logger instance.
  */
-export async function processPoscakeJob(options, apiKey, userId, task_logger, taskId, writeData = true) {
-  const {templateName, shopId } = options;
+export async function processPancakeJob(params, userToken, userId, task_logger, taskId) {
+    const { templateName, pageIds } = params;
+    const templateConfig = getPancakeTemplateConfigByName(templateName);
 
-  if (!apiKey) {
-    throw new Error("Thiếu API Key Poscake.");
-  }
+    if (!templateConfig) {
+        throw new Error(`Pancake template not found: ${templateName}`);
+    }
 
-  // 1. Tìm Config Template dựa trên templateName
-  const allTemplates = POSCAKE_REPORT_TEMPLATES_STRUCTURE.flatMap(group => group.templates);
-  const templateObj = allTemplates.find(t => t.name === templateName);
-  
-  if (!templateObj) {
-    throw new Error(`Không tìm thấy cấu hình cho template: "${templateName}"`);
-  }
-  const config = templateObj.config;
+    task_logger.info(`Processing Pancake template "${templateName}" (Type: ${templateConfig.type})`);
 
-  task_logger.info(`[Poscake] Bắt đầu xử lý template: "${templateName}" (Type: ${config.type})`);
+    let allResults = [];
 
-  // 2. Tải dữ liệu phụ trợ (Maps) nếu config yêu cầu
-  // (Chỉ tải khi cần thiết để tiết kiệm tài nguyên)
-  const maps = { warehouseMap: null, productMap: null, userMap: null };
+    for (let i = 0; i < pageIds.length; i++) {
+        const pageId = String(pageIds[i]);
+        task_logger.info(`Fetching page ${i + 1}/${pageIds.length}: ${pageId}`);
 
-  if (config.requires_warehouse_map) {
-    task_logger.info("Đang tải danh sách kho...");
-    maps.warehouseMap = await getWarehouseMap(shopId, apiKey);
-  }
-  if (config.requires_product_map) {
-    task_logger.info("Đang tải danh sách sản phẩm...");
-    maps.productMap = await getProductMap(shopId, apiKey);
-  }
-  if (config.requires_user_map) {
-    task_logger.info("Đang tải danh sách nhân viên...");
-    maps.userMap = await getUserMap(shopId, apiKey);
-  }
+        try {
+            // 1. Get Page Token
+            const pageToken = await getPageToken(pageId, userToken);
+            if (!pageToken) {
+                task_logger.error(`Could not generate token for page ${pageId}. Skipping.`);
+                continue;
+            }
 
-  console.log("Đã qua map!");
-  
-  let processorResult; 
+            // 2. Dispatch to Processor
+            let pageRows = [];
+            if (templateConfig.type === "CONVERSATIONS_FULL") {
+                pageRows = await processFullReport(pageId, pageToken, params, params.taskId, task_logger);
+            } else {
+                pageRows = await processStandardReport(pageId, pageToken, templateConfig, params, params.taskId, task_logger);
+            }
 
-  switch (config.type) {
-    case "ANALYTICS_REPORT":
-      // Báo cáo thống kê
-    //   processorResult = await processAnalyticsReport(options, config, maps, apiKey);
-      break;
+            if (pageRows && pageRows.length > 0) {
+                // If selectedFields are provided, ensure they are ordered/filtered
+                const orderedRows = pageRows.map(row => {
+                    if (!params.selectedFields || params.selectedFields.length === 0) return row;
+                    const ordered = {};
+                    params.selectedFields.forEach(f => {
+                        ordered[f] = (row[f] !== undefined && row[f] !== null) ? row[f] : "";
+                    });
+                    return ordered;
+                });
+                allResults = allResults.concat(orderedRows);
+                task_logger.info(`Page ${pageId}: Fetched ${orderedRows.length} rows.`);
+            } else {
+                task_logger.info(`Page ${pageId}: No data found.`);
+            }
 
-    case "FLATTENED_REPORT":
-      // Báo cáo cần làm phẳng mảng con (Chi tiết đơn hàng...)
-        // console.log("options: ", options);
-        // console.log("config: ", config);
-        processorResult = await processFlattenedReport(options, config, maps, apiKey, taskId, task_logger, userId);
-        // processorResult = { status: "SUCCESS", data: [], newRows: 0 };
-        console.log("Đã xong processor!");
-      break;
+        }
+        catch (e) {
+            task_logger.error(`Error processing page ${pageId}: ${e}`);
+            throw e;
+        }
+    }
 
-    // case "BASIC_REPORT":
-    // default:
-    //   // Báo cáo dạng danh sách đơn giản
-    // //   processorResult = await processBasicReport(options, config, maps, apiKey);
-    //   break;
-  }
+    if (allResults) {
+        if (allResults.length > 0) {
+            task_logger.info(`[${taskId}] Nhận ${allResults.length} dòng.`);
+            // db Result would go here.
+            const dbResult = await writeDataToDatabase(
+                templateName,
+                allResults,
+                userId,
+                taskId
+            );
 
-  // Kiểm tra kết quả từ Processor
-  if (processorResult.status !== "SUCCESS") {
-    throw new Error(processorResult.message || "Poscake Processor failed");
-  }
+            allResults.newRows = dbResult.count;
 
-  // 4. [LOGIC GHI DỮ LIỆU]
-  let rowsWritten = processorResult.newRows;
+            if (!dbResult.success) {
+                throw new Error(dbResult.error || `[${taskId}] Lỗi không xác định khi ghi DB`);
+            }
 
-  // if (writeData) {
-  //   if (processorResult.data && processorResult.data.length > 0) {
-  //       task_logger.info(`Đã nhận ${processorResult.data.length} dòng từ API. Bắt đầu ghi vào DB...`);
-        
-  //       const dbResult = await writeDataToDatabase(
-  //           templateName, 
-  //           processorResult.data,
-  //           userId
-  //       );
+            // try {
+            //     const outDir = path.join(process.cwd(), 'data', 'pancake');
+            //     if (!fs.existsSync(outDir)) {
+            //         fs.mkdirSync(outDir, { recursive: true });
+            //     }
+            //     // Làm sạch tên file
+            //     const safeName = templateName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            //     const outFile = path.join(outDir, `${safeName}.json`);
+            //     fs.writeFileSync(outFile, JSON.stringify(allResults, null, 2), 'utf-8');
+            //     task_logger.info(`[${taskId}] Đã lưu tạm dữ liệu ra file: ${outFile}`);
+            // } catch (err) {
+            //     task_logger.error(`[${taskId}] Lỗi khi ghi file tạm: ${err.message}`);
+            // }
 
-  //       if (!dbResult.success) {
-  //           throw new Error(dbResult.error || "Lỗi không xác định khi ghi DB");
-  //       }
-  //       rowsWritten = dbResult.count;
-  //       task_logger.info(`Đã ghi thành công ${rowsWritten} dòng vào Database.`);
-  //   } else {
-  //       task_logger.info("Không có dữ liệu mới để ghi vào database.");
-  //   }
-  // } else {
-  //     task_logger.info("Chế độ ghi dữ liệu bị TẮT (writeData=false).");
-  // }
 
-  return { 
-    status: 'SUCCESS', 
-    newRows: rowsWritten,
-    message: `Hoàn tất. Đã xử lý ${rowsWritten} dòng.`
-  };
+
+
+        } else {
+            task_logger.info(`[${taskId}] Không có dữ liệu mới.`);
+        }
+    }
+
+    return {
+        status: "SUCCESS",
+        data: allResults,
+        newRows: allResults.length
+    };
 }
