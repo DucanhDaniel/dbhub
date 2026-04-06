@@ -1,0 +1,137 @@
+version: '3.8'
+
+services:
+  # === 1. Node.js API ===
+  opendb_all_modules_api:
+    container_name: opendb_all_modules_api
+    image: opendb_all_modules_api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3000"
+    env_file:
+      - ./.env
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_started
+      mongodb:
+        condition: service_started
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    networks:
+      - superset_shared_network
+
+  watchdog:
+    image: opendb_all_modules_api:latest
+    build: .
+    container_name: opendb_watchdog
+    command: [ "node", "src/schedule-entry.js" ]
+    restart: always
+    env_file:
+      - ./.env
+    depends_on:
+      - opendb_all_modules_api
+      - postgres
+      - redis
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    networks:
+      - superset_shared_network
+
+  # === 2. Redis ===
+  redis:
+    container_name: opendb_redis
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - opendb_redis_data:/data
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+
+    healthcheck:
+      test: [ "CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} set health_check 'ok' || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    labels:
+      autoheal: "true"
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    networks:
+      - superset_shared_network
+
+  # === 3. PostgreSQL ===
+  postgres:
+    container_name: opendb-postgres
+    image: postgres:16-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+      - PGTZ=Asia/Ho_Chi_Minh
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - opendb-data:/var/lib/postgresql/data
+    networks:
+      - superset_shared_network
+
+  autoheal:
+    image: willfarrell/autoheal
+    container_name: autoheal
+    restart: always
+    environment:
+      - AUTOHEAL_CONTAINER_LABEL=all
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - superset_shared_network
+
+  frontend:
+    image: vietban2005/gas_to_host
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./.env
+    networks:
+      - superset_shared_network
+
+  cms:
+    image: phamducanh2k5/dbhub-cms-dashboard
+    container_name: cms
+    ports:
+      - "3003:3003"
+    env_file:
+      - ./.env
+
+  # === 4. MongoDB ===
+  mongodb:
+    container_name: opendb_mongodb
+    image: mongo
+    restart: always
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD}
+    ports:
+      - "27017:27017" # Debug only
+    volumes:
+      - opendb_mongodb_data:/data/db
+
+volumes:
+  opendb_redis_data:
+  opendb-data:
+  redis_insight_data:
+  opendb_mongodb_data:
+
+
+networks:
+  superset_shared_network:
+    external: true

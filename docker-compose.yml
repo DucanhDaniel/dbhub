@@ -21,8 +21,6 @@ services:
         condition: service_started
     environment:
       - TZ=Asia/Ho_Chi_Minh
-    networks:
-      - superset_shared_network
 
   watchdog:
     image: opendb_all_modules_api:latest
@@ -38,8 +36,6 @@ services:
       - redis
     environment:
       - TZ=Asia/Ho_Chi_Minh
-    networks:
-      - superset_shared_network
 
   # === 2. Redis ===
   redis:
@@ -62,8 +58,6 @@ services:
       autoheal: "true"
     environment:
       - TZ=Asia/Ho_Chi_Minh
-    networks:
-      - superset_shared_network
 
   # === 3. PostgreSQL ===
   postgres:
@@ -79,8 +73,6 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
     volumes:
       - opendb-data:/var/lib/postgresql/data
-    networks:
-      - superset_shared_network
 
   autoheal:
     image: willfarrell/autoheal
@@ -90,8 +82,6 @@ services:
       - AUTOHEAL_CONTAINER_LABEL=all
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-    networks:
-      - superset_shared_network
 
   frontend:
     image: vietban2005/gas_to_host
@@ -100,8 +90,6 @@ services:
       - "3000:3000"
     env_file:
       - ./.env
-    networks:
-      - superset_shared_network
 
   cms:
     image: phamducanh2k5/dbhub-cms-dashboard
@@ -132,6 +120,3 @@ volumes:
   opendb_mongodb_data:
 
 
-networks:
-  superset_shared_network:
-    external: true
