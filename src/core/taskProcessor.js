@@ -9,10 +9,11 @@ import { sendEmail } from '../services/emailer/emailer.service.js'
 
 import { processFacebookV2Job } from '../services/facebook_v2/index.js';
 import { processTiktokJob } from '../services/tiktok/index.js';
-import { processPoscakeJob } from '../services/pancake/index.js';
+import { processPoscakeJob } from '../services/poscake/index.js';
 import { processTiktokShopJob } from '../services/tiktokshop/index.js';
 import { processScheduleTrigger } from './scheduleTrigger.js';
 import { processGoogleJob } from '../services/google/index.js';
+import { processPancakeJob } from '../services/pancake/index.js';
 
 const CURRENT_TASK_PROPERTY = "TASK_MANAGER_CURRENT_TASK";
 // const TASK_HISTORY_PROPERTY = "TASK_MANAGER_HISTORY";
@@ -38,7 +39,8 @@ export const processJobWorker = async (job) => {
   const taskId = task.taskId;
   console.log(`Worker bắt đầu xử lý task ${taskId} cho user ${userId}...`);
 
-  const task_logger = new TaskLogger(userId, taskId);
+  const moduleName = task.taskType.includes('_') ? task.taskType.split('_')[0].toLowerCase() : 'general';
+  const task_logger = new TaskLogger(userId, taskId, moduleName);
   task_logger.info(`Khởi tạo task logger thành công!`);
 
   try {
@@ -64,6 +66,8 @@ export const processJobWorker = async (job) => {
       console.log("Thoát processor poscake");
     } else if (task.taskType.startsWith("TIKTOKSHOP_")) {
       result = await processTiktokShopJob(task.params, accessToken, userId, task_logger, taskId);
+    } else if (task.taskType.startsWith("PANCAKE_")) {
+      result = await processPancakeJob(task.params, accessToken, userId, task_logger, taskId);
     }
     else {
       throw new Error(`Loại task không xác định: ${task.taskType}`);
@@ -73,7 +77,7 @@ export const processJobWorker = async (job) => {
     const finalMessage = `Hoàn tất! (Tổng cộng ${result.newRows || 0} dòng mới)`;
     rowsWritten = result.newRows || 0;
     status = "COMPLETED";
-    
+
     task_logger.info(finalMessage);
 
     console.log("Đang đóng logger...");

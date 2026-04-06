@@ -213,6 +213,8 @@ async function executeTaskSchedule(userId, task) {
     accessToken = currentSettings["TIKTOK_ACCESS_TOKEN"];
   } else if (task.taskType.startsWith("POSCAKE")) {
     accessToken = currentSettings["POSCAKE_ACCESS_TOKEN"];
+  } else if (task.taskType.startsWith("PANCAKE")) {
+    accessToken = currentSettings["PANCAKE_USER_TOKEN"];
   }
 
   if (!accessToken) {
@@ -297,6 +299,8 @@ async function executeTask(userId) {
     accessToken = currentSettings["TIKTOK_ACCESS_TOKEN"];
   } else if (task.taskType.startsWith("POSCAKE")) {
     accessToken = currentSettings["POSCAKE_ACCESS_TOKEN"];
+  } else if (task.taskType.startsWith("PANCAKE")) {
+    accessToken = currentSettings["PANCAKE_USER_TOKEN"];
   } else if (task.taskType.startsWith("GOOGLE_")) {
     refreshToken = currentSettings["GOOGLE_REFRESH_TOKEN"];
 

@@ -1,0 +1,22 @@
+name: Test Pancake Module
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'src/services/pancake/**'
+      - 'test/services/pancake/**'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'src/services/pancake/**'
+  workflow_dispatch:
+
+jobs:
+  run-test:
+    uses: ./.github/workflows/initialize_environment.yml
+    with:
+      module_name: "Pancake"
+      test_path: "test/services/pancake/api.test.js"
+    secrets: inherit

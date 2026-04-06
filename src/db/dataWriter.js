@@ -35,7 +35,17 @@ const TYPE_CONFIG = {
     "adgroup_name", "campaign_name", "campaign_status", "device", "ad_network_type",
     "click_type", "currency_code", "age_range", "keyword", "match_type", "keyword_status", "location_id",
     "location_name", "location_type", "location_status", "search_term", "product_item_id", "product_title",
-    "product_brand", "product_type_l1", "asset_id", "asset_performance", "asset_type", "asset_text", "image_url", "ad_name", "ad_status", "adgroup_status"
+    "product_brand", "product_type_l1", "asset_id", "asset_performance", "asset_type", "asset_text", "image_url", "ad_name", "ad_status", "adgroup_status",
+
+    // Pancake TEXT fields
+    "pageId", "conversationId", "psid", "threadKey", "pageUid", "snippet", "unread", "is_read",
+    "tags", "has_phone", "is_banned", "lastMessageText", "lastMessageSender", "customerIds",
+    "customerNames", "customerFbIds", "recentPhoneNumbers", "ad_clicks", "assigneeNames",
+    "assigneeIds", "recentSeenUsers", "adId", "adsetId",
+    "pageCustomerId", "customerId", "customerName", "phoneNumbers", "livesIn", "canInbox",
+    "threadId", "conversationLink", "latestNote", "noteCreator", "orderIdInNote",
+    "userName", "userFbId", "hour",
+    "tagId", "tagName", "tagColor", "postId", "postType", "fromId", "fromName", "tagText", "tagLightenColor"
   ]),
   FLOAT: new Set([
     "purchaseROAS", "frequency", "ctr", "spend", "cpc", "cpm", "average_video_play", "total_amount", "total_after_sub_discount",
@@ -92,6 +102,9 @@ const TYPE_CONFIG = {
     "est_paid_commission", "est_creator_bonus", "actual_commission_base", "actual_paid_shop_ads_com", "costPerMessagingConversationStarted",
     "actual_paid_commission", "actual_creator_bonus", "adset_bid_amount", "inline_link_click_ctr", "inlineLinkClickCtr", "outboundClickCtr",
 
+    // Pancake FLOAT fields
+    "budgetRemaining", "dailyBudget", "avgResponseTime",
+
     // Google Ads FLOAT fields
     "search_impression_share", "search_top_impression_share", "search_absolute_top_impression_share",
     "search_budget_lost_impression_share", "search_rank_lost_impression_share", "top_impression_percentage",
@@ -129,7 +142,14 @@ const TYPE_CONFIG = {
     "cancellations_returns", "refunded_quantity", "returned_quantity",
 
     // Google Ads INTEGER fields
-    "quality_score"
+    "quality_score",
+
+    // Pancake INTEGER fields
+    "inboxCount", "commentCount", "uniqueInboxCount", "uniqueCommentCount", "phoneNumberCount", "privateReplyCount",
+    "newInboxCount", "pageInboxCount", "customerInboxCount", "inboxInteractiveCount", "pageCommentCount", "customerCommentCount",
+    "newCustomerCount", "uniquePhoneNumberCount", "websiteUniqueReferral", "websiteGuestReferral",
+    "inbox", "comment", "total", "newCustomer", "newCustomerFromInbox", "newCustomerReplied", "customerEngagementNewInbox",
+    "count", "likeCount", "loveCount", "hahaCount", "wowCount", "sadCount", "angryCount", "careCount"
   ]),
   DATE: new Set([
     "start_time", "stop_time", "created_time", "updated_time", "date_start", "schedule_start_time", "schedule_end_time", "seller_assigned_at",
@@ -139,8 +159,10 @@ const TYPE_CONFIG = {
     "paid_time", "rts_time", "shipped_time", "delivered_time", "completed_time",
     "cancelled_time", "updated_time", "rts_sla_time", "tts_sla_time", "delivery_sla_time",
     "cancel_sla_time", "auto_cancel_time", "statement_time", "order_create_time", "order_update_time",
-    "transaction_time", "create_time", "delivery_time"
+    "transaction_time", "create_time", "delivery_time", "inserted_at_vn", "inserted_at",
 
+    // Pancake DATE fields
+    "lastMessageTime"
   ]),
   JSON: new Set([
     "post_activity_by_action_type", "page_fans_country", "page_fans_city",
@@ -228,7 +250,102 @@ const KEY_MAP = {
   "Post saves": "postSaves",
   "Post shares": "postShares",
   "Photo views": "photoViews",
-  "Post engagements": "postEngagements"
+  "Post engagements": "postEngagements",
+
+  // --- Pancake ---
+  "Page ID": "pageId",
+  "Page Name": "page_name",
+  "Conversation ID": "conversationId",
+  "PSID": "psid",
+  "Thread Key": "threadKey",
+  "Page UID": "pageUid",
+  "Snippet": "snippet",
+  "Unread": "unread",
+  "Is Read": "is_read",
+  "Tags": "tags",
+  "Has Phone": "has_phone",
+  "Is Banned": "is_banned",
+  "Last Message Text": "lastMessageText",
+  "Last Message Sender": "lastMessageSender",
+  "Last Message Time": "lastMessageTime",
+  "Customer IDs": "customerIds",
+  "Customer Names": "customerNames",
+  "Customer FB IDs": "customerFbIds",
+  "Customer FB ID": "customerFbId",
+  "Recent Phone Numbers": "recentPhoneNumbers",
+  "Ad ID": "adId",
+  "Adset ID": "adsetId",
+  "Budget Remaining": "budgetRemaining",
+  "Daily Budget": "dailyBudget",
+  "Ad Clicks": "ad_clicks",
+  "Assignee Names": "assigneeNames",
+  "Assignee IDs": "assigneeIds",
+  "Recent Seen Users": "recentSeenUsers",
+  "Inserted At": "inserted_at",
+  "Updated At": "updated_at",
+  "Page Customer ID": "pageCustomerId",
+  "Customer ID": "customerId",
+  "Customer Name": "customerName",
+  "Phone Numbers": "phoneNumbers",
+  "Lives In": "livesIn",
+  "Can Inbox": "canInbox",
+  "Thread ID": "threadId",
+  "Conversation Link": "conversationLink",
+  "Latest Note": "latestNote",
+  "Note Creator": "noteCreator",
+  "Order ID in Note": "orderIdInNote",
+  "Status": "status",
+  "Gender": "gender",
+  "Birthday": "birthday",
+  "User Name": "userName",
+  "User FB ID": "userFbId",
+  "Inbox Count": "inboxCount",
+  "Comment Count": "commentCount",
+  "Unique Inbox Count": "uniqueInboxCount",
+  "Unique Comment Count": "uniqueCommentCount",
+  "Phone Number Count": "phoneNumberCount",
+  "Private Reply Count": "privateReplyCount",
+  "Avg Response Time (ms)": "avgResponseTime",
+  "Hour": "hour",
+  "New Inbox Count": "newInboxCount",
+  "Page Inbox Count": "pageInboxCount",
+  "Customer Inbox Count": "customerInboxCount",
+  "Inbox Interactive Count": "inboxInteractiveCount",
+  "Page Comment Count": "pageCommentCount",
+  "Customer Comment Count": "customerCommentCount",
+  "New Customer Count": "newCustomerCount",
+  "Unique Phone Number Count": "uniquePhoneNumberCount",
+  "Website Unique Referral": "websiteUniqueReferral",
+  "Website Guest Referral": "websiteGuestReferral",
+  "Tag ID": "tagId",
+  "Tag Name": "tagName",
+  "Tag Color": "tagColor",
+  "Count": "count",
+  "Post ID": "postId",
+  "Post Type": "postType",
+  "Message": "message",
+  "From ID": "fromId",
+  "From Name": "fromName",
+  "Like Count": "likeCount",
+  "Love Count": "loveCount",
+  "Haha Count": "hahaCount",
+  "Wow Count": "wowCount",
+  "Sad Count": "sadCount",
+  "Angry Count": "angryCount",
+  "Care Count": "careCount",
+  "Tag Text": "tagText",
+  "Tag Lighten Color": "tagLightenColor",
+  "Inbox": "inbox",
+  "Comment": "comment",
+  "Total": "total",
+  "New Customer": "newCustomer",
+  "New Customer From Inbox": "newCustomerFromInbox",
+  "New Customer Replied": "newCustomerReplied",
+  "Customer Engagement New Inbox": "customerEngagementNewInbox",
+  "Ad Name": "adName",
+  "Reach": "reach",
+  "Impressions": "impressions",
+  "Spend": "spend"
 };
 
 const TEMPLATE_MAP = {
@@ -459,7 +576,7 @@ const TEMPLATE_MAP = {
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "stat_time_day", "item_group_id"],
     insightDateKey: ["start_date", "end_date"],
     filter_spend: false, // Trong logic của GMV detail đã có sẵn lọc cost để tối ưu xử lý
-    batchSize: 1000
+    batchSize: 500
   },
 
   "GMV Campaign / Creative Detail": {
@@ -467,7 +584,7 @@ const TEMPLATE_MAP = {
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "item_group_id", "item_id"],
     insightDateKey: ["start_date", "end_date"],
     filter_spend: false, // Trong logic của GMV detail đã có sẵn lọc cost để tối ưu xử lý
-    batchSize: 1000
+    batchSize: 500
   },
 
   "GMV Product Campaign Performance": {
@@ -475,7 +592,7 @@ const TEMPLATE_MAP = {
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
     filter_spend: false,
-    batchSize: 1000
+    batchSize: 500
   },
 
   "GMV All Campaign Performance": {
@@ -483,7 +600,7 @@ const TEMPLATE_MAP = {
     conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
     filter_spend: false,
-    batchSize: 1000
+    batchSize: 500
   },
 
   "GMV Live Campaign Performance": {
@@ -699,6 +816,74 @@ const TEMPLATE_MAP = {
     insightDateKey: ["date"],
     filter_spend: false,
     batchSize: 1000
+  },
+
+  // --- PAN ---
+  "Hội thoại Đầy đủ (Conversations + Ads)": {
+    tableName: "pan_conversations_full",
+    conflictTarget: ["pageId", "conversationId"],
+    batchSize: 500,
+    ignore_filter_metrics: true
+  },
+  "Chiến dịch Quảng cáo": {
+    tableName: "pan_ads_campaigns",
+    conflictTarget: ["accountId", "adId"],
+    batchSize: 500,
+    ignore_filter_metrics: true
+  },
+  "Khách hàng": {
+    tableName: "pan_customers",
+    conflictTarget: ["pageId", "psid"],
+    batchSize: 500,
+    ignore_filter_metrics: true
+  },
+  "Thống kê Nhân viên": {
+    tableName: "pan_stat_users",
+    conflictTarget: ["pageId", "userFbId", "hour"],
+    batchSize: 500,
+    ignore_filter_metrics: true
+  },
+  "Hội thoại từ Quảng cáo": {
+    tableName: "pan_conversations_ads",
+    conflictTarget: ["pageId", "conversationId", "ad_clicks"],
+    batchSize: 500,
+    ignore_filter_metrics: true
+  },
+  "Thống kê Page": {
+    tableName: "pan_stat_pages",
+    conflictTarget: ["pageId", "hour"],
+    batchSize: 500,
+    ignore_filter_metrics: true
+  },
+  "Mẫu Quảng cáo": {
+    tableName: "pan_ads",
+    conflictTarget: ["pageId", "adName"],
+    batchSize: 500,
+    ignore_filter_metrics: true
+  },
+  "Tương tác Khách hàng": {
+    tableName: "pan_engagements",
+    conflictTarget: ["pageId", "hour"],
+    batchSize: 500,
+    ignore_filter_metrics: true
+  },
+  "Thống kê Tag": {
+    tableName: "pan_stat_tags",
+    conflictTarget: ["pageId", "tagId", "date"],
+    batchSize: 500,
+    ignore_filter_metrics: true
+  },
+  "Bài viết": {
+    tableName: "pan_posts",
+    conflictTarget: ["pageId", "postId"],
+    batchSize: 500,
+    ignore_filter_metrics: true
+  },
+  "Danh sách Tag": {
+    tableName: "pan_tags",
+    conflictTarget: ["pageId", "tagId"],
+    batchSize: 500,
+    ignore_filter_metrics: true
   }
 };
 
@@ -788,17 +973,29 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
   const sanitizedData = dataRows.map((row, index) => _transformAndSanitizeRow(row, index + 1, userId));
 
   // 4. Lọc dữ liệu rác
+  const initialCount = sanitizedData.length;
   let filteredData = sanitizedData;
 
   // 4.A Cải tiến: Lọc bỏ những dòng báo cáo mà TẤT CẢ các chỉ số đo lường (int, float, decimal) đều bằng 0.
-  // Điều này giúp loại bỏ triệt để các dòng rác (vd: ngày không có impression, click hay cost nào)
-  filteredData = filteredData.filter(row => {
-    let hasNumericField = false;
-    let hasNonZeroMetric = false;
+  // Điều này giúp loại bỏ triệt theo các dòng rác (vd: ngày không có impression, click hay cost nào)
+  // [NEW] Logic này sẽ bị bỏ qua nếu config.ignore_filter_metrics = true (Dùng cho các bảng không phải report như Conversations, Customers)
+  if (!config.ignore_filter_metrics) {
+    // Xác định các cột số có trong dữ liệu để in debug
+    const sampleRow = sanitizedData[0] || {};
+    const numericColumns = Object.keys(sampleRow).filter(key =>
+      TYPE_CONFIG.FLOAT.has(key) || TYPE_CONFIG.INTEGER.has(key) || TYPE_CONFIG.DECIMAL.has(key)
+    );
 
-    // Duyệt qua tất cả property của dòng hiện tại
-    for (const key of Object.keys(row)) {
-      if (TYPE_CONFIG.FLOAT.has(key) || TYPE_CONFIG.INTEGER.has(key) || TYPE_CONFIG.DECIMAL.has(key)) {
+    if (numericColumns.length > 0) {
+      console.log(`DB Writer (${templateName}): Đang lọc các row dựa trên metrics: ${numericColumns.join(', ')}`);
+    }
+
+    filteredData = filteredData.filter(row => {
+      let hasNumericField = false;
+      let hasNonZeroMetric = false;
+
+      // Duyệt qua các cột số đã xác định
+      for (const key of numericColumns) {
         hasNumericField = true;
         const val = row[key];
         // Nếu giá trị là số và khác 0 (có thể là số dương hoặc âm)
@@ -812,15 +1009,20 @@ export async function writeDataToDatabase(templateName, dataRows, userId, taskId
           break;
         }
       }
-    }
 
-    // Nếu dòng có chứa cột số, nhưng KHÔNG CÓ cột nào khác 0 => Lọc bỏ
-    if (hasNumericField && !hasNonZeroMetric) {
-      return false;
-    }
+      // Nếu dòng có chứa cột số, nhưng KHÔNG CÓ cột nào khác 0 => Lọc bỏ
+      if (hasNumericField && !hasNonZeroMetric) {
+        return false;
+      }
 
-    return true; // Giữ lại
-  });
+      return true; // Giữ lại
+    });
+
+    const filteredOutCount = initialCount - filteredData.length;
+    if (filteredOutCount > 0) {
+      console.log(`DB Writer (${templateName}): Filtered out ${filteredOutCount} junk rows (all metrics were zero).`);
+    }
+  }
 
   // 4.B Lọc riêng theo spend (vẫn giữ logic cũ nếu template đòi hỏi)
   if (config.filter_spend) {

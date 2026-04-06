@@ -71,3 +71,19 @@ export const handleSetSingleSetting = async (req, res, next) => {
     next(error);
   }
 };
+
+/**
+ * [DELETE] Xóa 1 key khỏi settings
+ */
+export const handleDeleteSingleSetting = async (req, res, next) => {
+  try {
+    const { key } = req.params;
+    const { userId } = req.user;
+
+    const updatedSettings = await userPropertiesService.deleteUserSetting(userId, key);
+    res.status(200).json({ success: true, data: updatedSettings });
+  } catch (error) {
+    logger.error(`Lỗi khi xóa user setting (key: ${req.params.key}):`, error);
+    next(error);
+  }
+};

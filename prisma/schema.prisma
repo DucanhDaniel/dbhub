@@ -2196,6 +2196,7 @@ model POS_BasicReport {
   // --- 02. Thời gian & Trạng thái ---
   created_at          DateTime? 
   created_date        String?   
+  inserted_at_vn     DateTime?   
   updated_at          DateTime?
   status_code         Int?      
   status_name         String?
@@ -3573,3 +3574,337 @@ model GGA_ShoppingProductReport {
   @@index([user_id])
   @@map("gga_shopping_product_report")
 }
+
+// ===============================================
+// (PAN) Pancake Data
+// ===============================================
+
+model PAN_ConversationsFull {
+  pkId String @id @default(uuid())
+  user_id  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Thông tin định danh
+  pageId         String?
+  page_name      String? @db.Text()
+  conversationId String?
+  psid           String?
+  threadKey      String?
+  pageUid        String?
+
+  // 2. Nội dung & Trạng thái
+  snippet           String? @db.Text()
+  type              String?
+  unread            String?
+  is_read           String?
+  tags              String? @db.Text()
+  has_phone         String?
+  is_banned         String?
+  
+  // 3. Tin nhắn cuối
+  lastMessageText   String? @db.Text()
+  lastMessageSender String? @db.Text()
+  lastMessageTime   DateTime?
+
+  // 4. Thông tin khách hàng
+  customerIds      String? @db.Text()
+  customerNames    String? @db.Text()
+  customerFbIds    String? @db.Text()
+  recentPhoneNumbers String? @db.Text()
+
+  // 5. Quản lý & Quảng cáo
+  ad_clicks         String? @db.Text()
+  assigneeNames     String? @db.Text()
+  assigneeIds       String? @db.Text()
+  recentSeenUsers   String? @db.Text()
+
+  // 6. Thời gian
+  inserted_at DateTime?
+  updated_at  DateTime?
+
+  @@unique([user_id, pageId, conversationId])
+  @@index([user_id])
+  @@map("pan_conversations_full")
+}
+
+model PAN_AdsCampaign {
+  pkId String @id @default(uuid())
+  user_id  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  pageId          String?
+  page_name       String? @db.Text()
+  accountId       String?
+  adId            String?
+  adsetId         String?
+  budgetRemaining Float?
+  dailyBudget     Float?
+  currency        String?
+  status          String?
+
+  @@unique([user_id, accountId, adId])
+  @@index([user_id])
+  @@map("pan_ads_campaigns")
+}
+
+model PAN_Customer {
+  pkId String @id @default(uuid())
+  user_id  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Định danh
+  pageId           String?
+  page_name        String? @db.Text()
+  psid             String?
+  pageCustomerId   String?
+  customerId       String?
+  customerName     String? @db.Text()
+
+  // 2. Liên hệ
+  phoneNumbers     String? @db.Text()
+  gender           String?
+  birthday         String?
+  livesIn          String?
+  canInbox         String?
+
+  // 3. Hội thoại
+  threadId         String?
+  conversationLink String? @db.Text()
+
+  // 4. Ghi chú
+  latestNote       String? @db.Text()
+  noteCreator      String?
+  orderIdInNote    String?
+
+  // 5. Thời gian
+  inserted_at      DateTime?
+  updated_at       DateTime?
+
+  @@unique([user_id, pageId, psid])
+  @@index([user_id])
+  @@map("pan_customers")
+}
+
+model PAN_StatUser {
+  pkId String @id @default(uuid())
+  user_id  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Nhân viên
+  pageId           String?
+  page_name        String? @db.Text()
+  userName         String?
+  userFbId         String?
+
+  // 2. Tương tác
+  inboxCount         Int?
+  commentCount       Int?
+  uniqueInboxCount   Int?
+  uniqueCommentCount Int?
+
+  // 3. Chuyển đổi
+  phoneNumberCount   Int?
+  privateReplyCount  Int?
+  avgResponseTime    Float?
+
+  // 4. Thời gian
+  hour               String?
+
+  @@unique([user_id, pageId, userFbId, hour])
+  @@index([user_id])
+  @@map("pan_stat_users")
+}
+
+model PAN_StatPage {
+  pkId String @id @default(uuid())
+  user_id  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Định danh
+  pageId    String?
+  page_name String? @db.Text()
+  hour      String?
+
+  // 2. Tin nhắn
+  newInboxCount         Int?
+  pageInboxCount        Int?
+  customerInboxCount    Int?
+  inboxInteractiveCount Int?
+
+  // 3. Comment
+  pageCommentCount     Int?
+  customerCommentCount Int?
+
+  // 4. Khách hàng mới
+  newCustomerCount        Int?
+  phoneNumberCount        Int?
+  uniquePhoneNumberCount  Int?
+
+  // 5. Website
+  websiteUniqueReferral Int?
+  websiteGuestReferral  Int?
+
+  @@unique([user_id, pageId, hour])
+  @@index([user_id])
+  @@map("pan_stat_pages")
+}
+
+model PAN_ConversationAd {
+  pkId String @id @default(uuid())
+  user_id  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // 1. Định danh
+  pageId           String?
+  page_name        String? @db.Text()
+  conversationId   String?
+  threadKey        String? 
+  psid             String?
+
+  // 2. Khách hàng
+  customerName     String? @db.Text()
+  customerFbId     String?
+  customerId       String?
+
+  // 3. Quảng cáo
+  ad_clicks         String? @db.Text()
+  is_banned         String?
+
+  // 4. Nhân viên
+  assigneeNames     String? @db.Text()
+  assigneeIds       String? @db.Text()
+  recentSeenUsers   String? @db.Text()
+
+  // 5. Liên hệ
+  recentPhoneNumbers String? @db.Text()
+  tags               String? @db.Text()
+
+  // 6. Thời gian
+  inserted_at      DateTime?
+  updated_at       DateTime?
+
+  @@unique([user_id, pageId, conversationId, ad_clicks])
+  @@index([user_id])
+  @@map("pan_conversations_ads")
+}
+
+model PAN_Ad {
+  pkId String @id @default(uuid())
+  user_id  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  pageId   String?
+  page_name String? @db.Text()
+  adName   String?
+  status   String?
+  currency String?
+  reach    Int?
+  impressions Int?
+  spend    Float?
+
+  @@unique([user_id, pageId, adName])
+  @@index([user_id])
+  @@map("pan_ads")
+}
+
+model PAN_Engagement {
+  pkId String @id @default(uuid())
+  user_id  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  pageId    String?
+  page_name String? @db.Text()
+  hour      String?
+
+  inbox                         Int?
+  comment                       Int?
+  total                         Int?
+  newCustomer                   Int?
+  newCustomerFromInbox           Int?
+  newCustomerReplied             Int?
+  customerEngagementNewInbox     Int?
+
+  @@unique([user_id, pageId, hour])
+  @@index([user_id])
+  @@map("pan_engagements")
+}
+
+model PAN_StatTag {
+  pkId String @id @default(uuid())
+  user_id  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  pageId    String?
+  page_name String? @db.Text()
+  date      String?
+  tagId     String?
+  tagName   String?
+  tagColor  String?
+  count     Int?
+
+  @@unique([user_id, pageId, tagId, date])
+  @@index([user_id])
+  @@map("pan_stat_tags")
+}
+
+model PAN_Post {
+  pkId String @id @default(uuid())
+  user_id  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  pageId    String?
+  page_name String? @db.Text()
+  postId    String?
+  postType  String?
+  message   String? @db.Text()
+  fromId    String?
+  fromName  String? @db.Text()
+
+  commentCount     Int?
+  phoneNumberCount Int?
+  likeCount        Int?
+  loveCount        Int?
+  hahaCount        Int?
+  wowCount         Int?
+  sadCount         Int?
+  angryCount       Int?
+  careCount        Int?
+
+  inserted_at      DateTime?
+
+  @@unique([user_id, pageId, postId])
+  @@index([user_id])
+  @@map("pan_posts")
+}
+
+model PAN_Tag {
+  pkId String @id @default(uuid())
+  user_id  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  pageId    String?
+  page_name String? @db.Text()
+  tagId     String?
+  tagText   String?
+  tagColor  String?
+  tagLightenColor String?
+
+  @@unique([user_id, pageId, tagId])
+  @@index([user_id])
+  @@map("pan_tags")
+}
+
+
+
+

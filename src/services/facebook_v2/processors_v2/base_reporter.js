@@ -221,8 +221,14 @@ class FacebookAdsBaseReporter {
                     this.summaries.push(summaryWithTime);
                 }
 
+                if (responseJson.summary) {
+                    console.log('Tồn tại summary (với backoffHandler): ', responseJson.summary);
+                    if (this.task_logger) {
+                        this.task_logger.logApiUsage(responseJson.summary, `Facebook Batch Summary (Batch ${batchNumber}), Wave ${waveNumber}`);
+                    }
+                }
+
                 if (this.backoffHandler) {
-                    console.log('Tồn tại summary: ', responseJson);
                     this.totalBackoffSec += await this.backoffHandler.analyzeAndBackoff(
                         responsesWithMetadata,
                         responseJson.summary
@@ -230,7 +236,6 @@ class FacebookAdsBaseReporter {
                 } else {
                     // Fallback to old logic
                     if (responseJson.summary) {
-                        console.log('Tồn tại summary: ', responseJson.summary);
                         await this._performBackoffIfNeeded(responseJson.summary);
                     }
                 }
