@@ -21,6 +21,15 @@ export async function processPancakeJob(params, userToken, userId, task_logger, 
         throw new Error(`Pancake template not found: ${templateName}`);
     }
 
+    // Chuẩn hóa pageNames thành map nếu nó là array (để khớp với logic của processor)
+    if (params.pageNames && Array.isArray(params.pageNames)) {
+        const pageNamesMap = {};
+        pageIds.forEach((id, index) => {
+            pageNamesMap[String(id)] = params.pageNames[index] || String(id);
+        });
+        params.pageNames = pageNamesMap;
+    }
+
     task_logger.info(`Processing Pancake template "${templateName}" (Type: ${templateConfig.type})`);
 
     let allResults = [];
@@ -85,19 +94,19 @@ export async function processPancakeJob(params, userToken, userId, task_logger, 
                 throw new Error(dbResult.error || `[${taskId}] Lỗi không xác định khi ghi DB`);
             }
 
-            // try {
-            //     const outDir = path.join(process.cwd(), 'data', 'pancake');
-            //     if (!fs.existsSync(outDir)) {
-            //         fs.mkdirSync(outDir, { recursive: true });
-            //     }
-            //     // Làm sạch tên file
-            //     const safeName = templateName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
-            //     const outFile = path.join(outDir, `${safeName}.json`);
-            //     fs.writeFileSync(outFile, JSON.stringify(allResults, null, 2), 'utf-8');
-            //     task_logger.info(`[${taskId}] Đã lưu tạm dữ liệu ra file: ${outFile}`);
-            // } catch (err) {
-            //     task_logger.error(`[${taskId}] Lỗi khi ghi file tạm: ${err.message}`);
-            // }
+            try {
+                const outDir = path.join(process.cwd(), 'data', 'pancake');
+                if (!fs.existsSync(outDir)) {
+                    fs.mkdirSync(outDir, { recursive: true });
+                }
+                // Làm sạch tên file
+                const safeName = templateName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+                const outFile = path.join(outDir, `${safeName}.json`);
+                fs.writeFileSync(outFile, JSON.stringify(allResults, null, 2), 'utf-8');
+                task_logger.info(`[${taskId}] Đã lưu tạm dữ liệu ra file: ${outFile}`);
+            } catch (err) {
+                task_logger.error(`[${taskId}] Lỗi khi ghi file tạm: ${err.message}`);
+            }
 
 
 
