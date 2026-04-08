@@ -3803,13 +3803,14 @@ model PAN_Ad {
   pageId   String?
   page_name String? @db.Text()
   adName   String?
+  adId     String?
   status   String?
   currency String?
   reach    Int?
   impressions Int?
   spend    Float?
 
-  @@unique([user_id, pageId, adName])
+  @@unique([user_id, pageId, adName, adId])
   @@index([user_id])
   @@map("pan_ads")
 }

@@ -858,7 +858,7 @@ const TEMPLATE_MAP = {
   },
   "Mẫu Quảng cáo": {
     tableName: "pan_ads",
-    conflictTarget: ["pageId", "adName"],
+    conflictTarget: ["pageId", "adName", "adId"],
     batchSize: 500,
     ignore_filter_metrics: true
   },
