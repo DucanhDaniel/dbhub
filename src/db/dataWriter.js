@@ -345,7 +345,8 @@ const KEY_MAP = {
   "Ad Name": "adName",
   "Reach": "reach",
   "Impressions": "impressions",
-  "Spend": "spend"
+  "Spend": "spend",
+  "Page Name": "page_name"
 };
 
 const TEMPLATE_MAP = {

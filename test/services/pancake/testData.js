@@ -1,6 +1,6 @@
 export const TEST_PAGE = {
   id: "358446067363279",
-  name: "358446067363279"
+  name: "OPENDB_PAGE"
 };
 
 export const PANCAKE_TEST_CASES = [
