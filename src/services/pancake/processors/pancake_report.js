@@ -8,7 +8,7 @@ export async function processStandardReport(pageId, pageToken, config, options, 
     const pageName = options.pageNames ? options.pageNames[pageId] : pageId;
 
     let allRows = [];
-    
+
     switch (config.type) {
         case "CONVERSATIONS":
             allRows = await fetchConversations(pageId, pageToken, since, until, pageName);
@@ -55,15 +55,15 @@ export async function processStandardReport(pageId, pageToken, config, options, 
 async function fetchConversations(pageId, pageToken, since, until, pageName, phoneMap = null) {
     let allConvs = [], lastId = "";
     const MAX_CONVS = 5000; // safety limit
-    
+
     while (allConvs.length < MAX_CONVS) {
         const params = { since, until };
         if (lastId) params.last_conversation_id = lastId;
-        
+
         const data = await fetchPancakeDataset({ endpoint: "/conversations", version: "v2" }, pageId, pageToken, params);
         const batch = data.conversations || [];
         if (!batch.length) break;
-        
+
         allConvs = allConvs.concat(batch);
         lastId = batch[batch.length - 1].id;
         if (batch.length < 50) break; // Assuming page size is 50
@@ -146,7 +146,7 @@ async function fetchUserStats(pageId, pageToken, startDate, endDate, pageName) {
     const ds = startDate.split('-').reverse().join('/');
     const de = endDate.split('-').reverse().join('/');
     const dateRange = `${ds} 00:00:00 - ${de} 23:59:59`;
-    
+
     const data = await fetchPancakeDataset({ endpoint: "/statistics/users", version: "v1" }, pageId, pageToken, { date_range: dateRange });
     if (!data.success || !data.data || !data.data.users) return [];
 
@@ -214,8 +214,9 @@ async function fetchAdsCampaigns(pageId, pageToken, since, until, pageName) {
 async function fetchAds(pageId, pageToken, since, until, pageName, adsType) {
     const data = await fetchPancakeDataset({ endpoint: "/statistics/ads", version: "v1" }, pageId, pageToken, { since, until, type: adsType });
     const ads = Array.isArray(data) ? data : (data.data || []);
+    console.log(ads);
     return ads.map(a => ({
-        "Page ID": pageId, "Page Name": pageName, "Ad Name": a.name || "", "Status": a.status || "", "Currency": a.currency || "",
+        "Page ID": pageId, "Page Name": pageName, "Ad Name": a.name || "", "Ad ID": a.ad_id || "", "Status": a.status || "", "Currency": a.currency || "",
         "Reach": a.reach || 0, "Impressions": a.impressions || 0, "Spend": a.spend || 0
     }));
 }

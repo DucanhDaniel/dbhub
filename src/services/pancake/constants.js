@@ -143,7 +143,7 @@ export const PANCAKE_REPORT_TEMPLATES_STRUCTURE = [
           api_endpoint: "/statistics/ads",
           version: "v1",
           selectable_fields: {
-            "Định danh": ["Page ID", "Page Name", "Ad Name", "Status", "Currency"],
+            "Định danh": ["Page ID", "Page Name", "Ad ID", "Ad Name", "Status", "Currency"],
             "Chỉ số": ["Reach", "Impressions", "Spend"]
           }
         }
