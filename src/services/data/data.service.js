@@ -190,7 +190,45 @@ async function deleteData(userId, sheetName, pkIds, batchSize = 1000) {
   }
 }
 
+/**
+ * Xóa toàn bộ dữ liệu của user trong một bảng
+ * @param {string} userId - ID của user
+ * @param {string} sheetName - Tên bảng
+ */
+async function truncateData(userId, sheetName) {
+  try {
+    // 1. Kiểm tra tên bảng
+    if (!sheetName || !prisma[sheetName]) {
+      throw new Error(`Tên bảng '${sheetName}' không hợp lệ hoặc không tồn tại trong Prisma Client.`);
+    }
+
+    // 2. Thực hiện xóa
+    const deleteResult = await prisma[sheetName].deleteMany({
+      where: {
+        user_id: userId,
+      },
+    });
+
+    logger.info(`User ${userId} đã xóa toàn bộ ${deleteResult.count} bản ghi từ bảng ${sheetName}`);
+
+    return {
+      success: true,
+      message: `Đã xóa toàn bộ ${deleteResult.count} bản ghi thành công`,
+      deletedCount: deleteResult.count,
+    };
+  } catch (error) {
+    logger.error(`Lỗi khi xóa toàn bộ data: ${error.message}`);
+    
+    if (error.message.includes('không hợp lệ')) {
+      throw error;
+    }
+    
+    throw new Error('Lỗi khi xóa toàn bộ dữ liệu từ cơ sở dữ liệu');
+  }
+}
+
 export const dataService = {
   queryData,
-  deleteData
+  deleteData,
+  truncateData
 };
