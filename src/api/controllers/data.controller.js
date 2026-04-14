@@ -74,3 +74,42 @@ export const handleDeleteData = async (req, res, next) => {
     next(error);
   }
 };
+
+export const handleTruncateData = async (req, res, next) => {
+  try {
+    // Lấy userId từ token 
+    const { userId } = req.user;
+    
+    // Lấy sheetName từ body
+    const { sheetName } = req.body;
+
+    // Validate input
+    if (!sheetName) {
+      return res.status(400).json({
+        success: false,
+        message: 'Thiếu tham số sheetName',
+      });
+    }
+
+    // Gọi service để xóa toàn bộ dữ liệu
+    const result = await dataService.truncateData(
+      userId,
+      sheetName,
+    );
+
+    res.status(200).json(result);
+
+  } catch (error) {
+    logger.error('Lỗi trong handleTruncateData:', error);
+    
+    // Xử lý các lỗi cụ thể
+    if (error.message.includes('không hợp lệ')) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+    
+    next(error);
+  }
+};

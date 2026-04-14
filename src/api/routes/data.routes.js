@@ -5,7 +5,7 @@ import { validate } from '../middleware/validate.js';
 import { queryDataSchema } from '../validators/data.schema.js';
 
 // Import controller
-import { handleQueryData, handleDeleteData } from '../controllers/data.controller.js';
+import { handleQueryData, handleDeleteData, handleTruncateData } from '../controllers/data.controller.js';
 
 const router = Router();
 
@@ -17,6 +17,7 @@ router.get(
 );
 
 router.delete('/delete', handleDeleteData);
+router.delete('/truncate', handleTruncateData);
 
 
 
