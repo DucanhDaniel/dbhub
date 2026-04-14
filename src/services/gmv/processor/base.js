@@ -141,6 +141,7 @@ async _makeApiRequestWithBackoff(url, params, max_retries = 6, base_delay = 3) {
             await this.checkRateLimit(url);
         }
         
+        logger.info(`[API REQUEST] GET ${url} - Params: ${JSON.stringify(params)}`);
         const response = await this.session.get(url, { params });
         const data = response.data;
 

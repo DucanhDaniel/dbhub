@@ -79,7 +79,7 @@ export class GMVCampaignCreativeDetailReporter extends GMVReporter {
       "advertiser_id": this.advertiser_id,
       "store_ids": JSON.stringify([this.store_id]),
       "start_date": start_date, "end_date": end_date,
-      "dimensions": JSON.stringify(["campaign_id", "item_group_id"]),
+      "dimensions": JSON.stringify(["campaign_id", "item_group_id", "stat_time_day"]),
       "metrics": JSON.stringify(["cost", "orders", "gross_revenue"]),
       "filtering": JSON.stringify({"campaign_ids": batch_ids}),
       "page_size": 1000,
@@ -105,7 +105,7 @@ export class GMVCampaignCreativeDetailReporter extends GMVReporter {
         "advertiser_id": this.advertiser_id,
         "store_ids": JSON.stringify([this.store_id]),
         "start_date": start_date, "end_date": end_date,
-        "dimensions": JSON.stringify(["campaign_id", "item_group_id", "item_id"]),
+        "dimensions": JSON.stringify(["campaign_id", "item_group_id", "item_id", "stat_time_day"]),
         "metrics": JSON.stringify(["cost","orders","cost_per_order","gross_revenue","roi","product_impressions","product_clicks","product_click_rate","ad_conversion_rate","creative_delivery_status","ad_video_view_rate_2s","ad_video_view_rate_6s","ad_video_view_rate_p25","ad_video_view_rate_p50","ad_video_view_rate_p75","ad_video_view_rate_p100"]),
         "filtering": JSON.stringify({"campaign_ids": batch_ids, "item_group_ids": p_chunk}),
         "page_size": 1000,
@@ -166,7 +166,7 @@ export class GMVCampaignCreativeDetailReporter extends GMVReporter {
       
       if (!campaign_id || !product_id) continue;
       
-      const composite_key = `${campaign_id}_${product_id}`;
+      const composite_key = `${campaign_id}_${product_id}_${dimensions.stat_time_day}`;
       const creative_info = { "item_id": dimensions.item_id, "metrics": creative_result.metrics || {} };
       
       if (!creative_details_map.has(composite_key)) {
@@ -181,7 +181,7 @@ export class GMVCampaignCreativeDetailReporter extends GMVReporter {
       const product_id = dimensions.item_group_id;
       
       if (campaign_id && product_id) {
-        const composite_key_to_find = `${campaign_id}_${product_id}`;
+        const composite_key_to_find = `${campaign_id}_${product_id}_${dimensions.stat_time_day}`;
         product_perf.creative_details = creative_details_map.get(composite_key_to_find) || [];
       } else {
         product_perf.creative_details = [];
@@ -342,6 +342,7 @@ export function flattenCreativeReport(campaign_data_list, context) {
       for (const creative of perf_group.creative_details) {
         const row = {
           // General info
+          "stat_time_day": perf_group.dimensions?.stat_time_day,
           "start_date": campaign.start_date,
           "end_date": campaign.end_date,
           "advertiser_id": context.advertiser_id,

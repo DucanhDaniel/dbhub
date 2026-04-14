@@ -2086,6 +2086,7 @@ model GMV_CreativeDetailReport {
   advertiser_name String? @db.Text()
   store_id        String?
   store_name      String? @db.Text()
+  stat_time_day   DateTime?
 
   // Metrics - Thuộc tính
   campaign_name   String? @db.Text()
@@ -2122,7 +2123,7 @@ model GMV_CreativeDetailReport {
   ad_video_view_rate_p75  Float?
   ad_video_view_rate_p100 Float?
 
-  @@unique([user_id, advertiser_id, store_id, campaign_id, start_date, end_date, item_group_id, item_id])
+  @@unique([user_id, advertiser_id, store_id, campaign_id, start_date, end_date, item_group_id, item_id, stat_time_day])
   @@index([user_id])
   @@map("gmv_creative_detail_report")
 }

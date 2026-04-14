@@ -5,8 +5,8 @@ export const TIKTOK_API_BASE_URL =
 export const TIKTOK_TOKEN_URL = `${TIKTOK_API_BASE_URL}/oauth2/access_token/`;
 export const TIKTOK_ADVERTISER_URL = `${TIKTOK_API_BASE_URL}/oauth2/advertiser/get/`;
 export const TIKTOK_REPORT_URL = `${TIKTOK_API_BASE_URL}/report/integrated/get/`;
-export const TIKTOK_GMV_STORE_LIST_URL = `${TIKTOK_API_BASE_URL}/gmv_max/store/list/`; 
-export const TIKTOK_GMV_REPORT_URL = `${TIKTOK_API_BASE_URL}/gmv_max/report/get/`; 
+export const TIKTOK_GMV_STORE_LIST_URL = `${TIKTOK_API_BASE_URL}/gmv_max/store/list/`;
+export const TIKTOK_GMV_REPORT_URL = `${TIKTOK_API_BASE_URL}/gmv_max/report/get/`;
 export const TIKTOK_BC_INFO_URL = `${TIKTOK_API_BASE_URL}/bc/get/`;
 export const TIKTOK_BC_AD_ACCOUNT_INFO_URL = `${TIKTOK_API_BASE_URL}/advertiser/info/`;
 export const TIKTOK_BC_ASSET_INFO_URL = `${TIKTOK_API_BASE_URL}/bc/asset/admin/get/`;
@@ -645,6 +645,7 @@ export const TIKTOK_REPORT_TEMPLATES_STRUCTURE = [
             "Thông tin định danh": [
               "start_date",
               "end_date",
+              "stat_time_day", // Bật để trả dữ liệu theo ngày
               "advertiser_id",
               "advertiser_name",
               "store_id",
@@ -844,11 +845,11 @@ export const TIKTOK_REPORT_TEMPLATES_STRUCTURE = [
         },
       },
       {
-          name: "Ad Account GMV Ads Daily", 
-          config: {
-              type: "GMV_ACCOUNT_DAILY", 
-              api_endpoint: TIKTOK_GMV_REPORT_URL,
-          }
+        name: "Ad Account GMV Ads Daily",
+        config: {
+          type: "GMV_ACCOUNT_DAILY",
+          api_endpoint: TIKTOK_GMV_REPORT_URL,
+        }
       },
     ],
   },

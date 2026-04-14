@@ -582,7 +582,7 @@ const TEMPLATE_MAP = {
 
   "GMV Campaign / Creative Detail": {
     tableName: "gmv_creative_detail_report",
-    conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "item_group_id", "item_id"],
+    conflictTarget: ["advertiser_id", "store_id", "campaign_id", "start_date", "end_date", "item_group_id", "item_id", "stat_time_day"],
     insightDateKey: ["start_date", "end_date"],
     filter_spend: false, // Trong logic của GMV detail đã có sẵn lọc cost để tối ưu xử lý
     batchSize: 500
@@ -931,7 +931,18 @@ function _transformAndSanitizeRow(rawRow, index, userId) {
       }
       else if (TYPE_CONFIG.DATE.has(newKey)) {
         try {
-          const date = new Date(value);
+          let dateValue = value;
+          // Nếu value là chuỗi dạng YYYY-MM-DD hoặc YYYY-MM-DD HH:mm:ss, đảm bảo nó được hiểu là UTC để tránh lệch múi giờ
+          if (typeof value === 'string') {
+            const cleanValue = value.trim();
+            if (/^\d{4}-\d{2}-\d{2}(\s\d{2}:\d{2}:\d{2})?$/.test(cleanValue)) {
+              // Chuyển "YYYY-MM-DD HH:mm:ss" thành "YYYY-MM-DDTHH:mm:ssZ" hoặc "YYYY-MM-DD" thành "YYYY-MM-DDT00:00:00Z" (nếu thiếu time)
+              dateValue = cleanValue.length === 10 
+                ? `${cleanValue}T00:00:00Z` 
+                : `${cleanValue.replace(' ', 'T')}Z`;
+            }
+          }
+          const date = new Date(dateValue);
           value = isNaN(date.getTime()) ? null : date;
         } catch (e) { value = null; }
       }

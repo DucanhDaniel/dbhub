@@ -303,7 +303,7 @@ export const TIKTOK_TEST_CASES = [
       ],
       templateName: "GMV Campaign / Creative Detail",
       selectedFields: [
-        "start_date", "end_date", "advertiser_id", "advertiser_name", "store_id", "store_name", "campaign_id", "item_group_id", "item_id", "product_img",
+        "start_date", "end_date", "advertiser_id", "advertiser_name", "store_id", "store_name", "campaign_id", "stat_time_day", "item_group_id", "item_id", "product_img",
         "campaign_name", "operation_status", "product_name", "product_status", "product_image_url", "creative_delivery_status", "title", "tt_account_name", "tt_account_profile_image_url", "cost",
         "orders", "cost_per_order", "gross_revenue", "roi", "product_impressions", "product_clicks", "product_click_rate", "ad_conversion_rate", "ad_video_view_rate_2s", "ad_video_view_rate_6s",
         "ad_video_view_rate_p25", "ad_video_view_rate_p50", "ad_video_view_rate_p75", "ad_video_view_rate_p100"
