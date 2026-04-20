@@ -20,7 +20,7 @@ export async function fetchPancakeApi(url, method = 'get', data = null, headers 
                 timeout: 60000
             };
             const response = await axios(config);
-            
+
             if (response.status === 429 || (response.data && response.data.message && response.data.message.includes('Bandwidth quota exceeded'))) {
                 if (attempt >= MAX_RETRIES) throw new Error(`Pancake API: Bandwidth quota exceeded after ${MAX_RETRIES} retries.`);
                 const waitMs = 3000 * Math.pow(2, attempt);
@@ -57,7 +57,7 @@ export async function fetchPancakeDataset(config, pageId, pageToken, params = {}
     const { endpoint, version, type } = config;
     const baseUrl = version === 'v2' ? PAN_API_PUB_V2 : PAN_API_PUB_V1;
     let url = `${baseUrl}/pages/${pageId}${endpoint}?page_access_token=${pageToken}`;
-    
+
     // Add additional params to URL
     for (const key in params) {
         if (params[key] !== undefined) {

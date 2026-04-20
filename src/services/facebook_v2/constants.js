@@ -305,6 +305,12 @@ const CONVERSION_METRICS_MAP = {
         "parent_field": "actions",
         "action_type": "post_engagement"
     },
+
+    "Post engagement": {
+        "api_field": "actions:post_engagement",
+        "parent_field": "actions",
+        "action_type": "post_engagement"
+    },
     "Post reactions": {
         "api_field": "actions:post_reaction",
         "parent_field": "actions",
